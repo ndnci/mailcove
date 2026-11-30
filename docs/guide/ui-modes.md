@@ -1,0 +1,43 @@
+# Simple and advanced modes
+
+The header has a **Simple / Advanced** switch. Your choice is remembered per browser and, when
+you are signed in, on your account.
+
+## <Icon name="inbox" /> Simple
+
+The interface of a classic mail catcher: the message list on the left, the selected message on
+the right. Search, filters (unread, starred, attachments), HTML/text/headers/source/attachments,
+links & codes, share, delete. Nothing else on screen.
+
+It is the default in [local mode](../reference/configuration#mode).
+
+## <Icon name="sidebar" /> Advanced
+
+Adds a sidebar and the **Quick actions** launcher (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>):
+
+| Page | What for |
+| --- | --- |
+| Overview | volume, last 24 hours, storage, top senders, per-inbox counts |
+| Inboxes | permanent and temporary inboxes, SMTP credentials, recipient patterns, [simulation](./simulation) |
+| Automation | ready-to-paste recipes for curl, the CLI, Playwright, GitHub Actions and webhook receivers |
+| Webhooks | [webhooks](./webhooks), signing secrets, delivery history and redelivery |
+| Compare | [diff two messages](./compare) |
+| Settings | name, slug, color, retention, members, project tokens, import and export |
+| Projects / Users / Audit log | instance administration |
+
+In advanced mode, message rows also get checkboxes to compare or delete several messages.
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| <kbd>/</kbd> | focus the search box |
+| <kbd>j</kbd> / <kbd>↓</kbd> | next message |
+| <kbd>k</kbd> / <kbd>↑</kbd> | previous message |
+| <kbd>Delete</kbd> or <kbd>#</kbd> | delete the open message |
+| <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> | quick actions (advanced mode) |
+
+## Theme and language
+
+Light, dark or system theme from the header. The interface is fully translatable; English is the
+only language shipped today — see [Contributing](../contributing/#translations) to add one.
