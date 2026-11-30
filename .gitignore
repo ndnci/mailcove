@@ -28,3 +28,6 @@ docs/.vitepress/cache/
 
 # Kickoff notes kept outside version control
 PROMPT.txt
+
+# Cargo cache when building through Docker (make rust-*)
+/.cache/
