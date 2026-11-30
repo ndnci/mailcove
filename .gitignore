@@ -1,0 +1,30 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Node
+node_modules/
+web/dist/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+*.tsbuildinfo
+
+# Runtime data
+/data/
+*.db
+*.db-shm
+*.db-wal
+*.pem
+!**/testdata/*.pem
+
+# Local env / editors
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.idea/
+.vscode/
+.DS_Store
+
+# Kickoff notes kept outside version control
+PROMPT.txt
