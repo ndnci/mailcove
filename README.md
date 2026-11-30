@@ -16,6 +16,10 @@
   <a href="https://ndnci.github.io/mailcove/"><img src="https://img.shields.io/badge/docs-ndnci.github.io%2Fmailcove-1565d8" alt="Documentation"></a>
 </p>
 
+<p align="center">
+  <img src="docs/public/screenshots/presentation.png" alt="Mailcove in light and dark mode" width="100%">
+</p>
+
 ---
 
 Mailcove is an SMTP server that **never delivers mail**: point your application at it and every
@@ -56,6 +60,29 @@ messages.
   `.eml` and mbox import/export.
 - **Light and easy to run** — one static Rust binary with the UI embedded, SQLite (file or
   in-memory), `FROM scratch` multi-arch images, Prometheus metrics, health checks.
+
+## Screenshots
+
+Screenshots follow your GitHub theme (light or dark).
+
+<table>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/simple-dark.png"><img src="docs/public/screenshots/simple-light.png" alt="Simple mode"></picture><p align="center"><sub><b>Simple mode</b></sub></p></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/codes-dark.png"><img src="docs/public/screenshots/codes-light.png" alt="Links and one-time codes"></picture><p align="center"><sub><b>Links and one-time codes</b></sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/quick-actions-dark.png"><img src="docs/public/screenshots/quick-actions-light.png" alt="Quick actions"></picture><p align="center"><sub><b>Quick actions</b></sub></p></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/automation-dark.png"><img src="docs/public/screenshots/automation-light.png" alt="Automation recipes"></picture><p align="center"><sub><b>Automation recipes</b></sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/webhooks-dark.png"><img src="docs/public/screenshots/webhooks-light.png" alt="Webhooks and deliveries"></picture><p align="center"><sub><b>Webhooks and deliveries</b></sub></p></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/inboxes-dark.png"><img src="docs/public/screenshots/inboxes-light.png" alt="Inboxes and failure simulation"></picture><p align="center"><sub><b>Inboxes and failure simulation</b></sub></p></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/compare-dark.png"><img src="docs/public/screenshots/compare-light.png" alt="Email comparison"></picture><p align="center"><sub><b>Email comparison</b></sub></p></td>
+    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/hero-dark.png"><img src="docs/public/screenshots/hero-light.png" alt="Advanced mode"></picture><p align="center"><sub><b>Advanced mode</b></sub></p></td>
+  </tr>
+</table>
 
 ## Images
 
