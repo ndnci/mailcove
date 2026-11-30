@@ -6,7 +6,8 @@ use crate::ingest::{self, Envelope};
 use crate::state::AppState;
 use crate::store::{inboxes, projects};
 
-const PIXEL_PNG: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+/// 96×96 "A" logo used as the inline image of the welcome message.
+const LOGO_PNG: &str = "iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAEyUlEQVR42u2dW29UVRiG37Vnz3lmd6y2oSlUC1gp0EGKPVASUQlKBAki1fEH+Au8M/HCxCv9B3LrlREq1kO8UGNCIhSoRChCQCQUUEtqoYcp005nvCiaOLbda2av2Wt39vveNd3H71nfu771zepUQJEa3rpchI909+gmoeI6gkHXC0Mw6HphGAy+WpUbI8HA680Gg8HXmw0Gg68XgsHg64VgMPh6IRgMvl4IBsOiVwZHv94sMBh8vRBoQV6yIEoTANqPPhtiBtCC/C1B+2EGEABFAARAEQABUARAABQB+ErmanjIXU/FMPD2urLOKRaBZ965jtHxeWaAU72x0yr7HCGATJ/l+XfzPIBY2MArO5IVnft6bx2EIABHOtCZQDxc2WM+3hBE78YoAThRpq/OmX05PN/XANbWB7GrLeboGgd3JBENGQRQ6eTr1MMTEQP7OxMEUNEkulNNFfOmh23IswC6N0bR2hhSto5orjcJoBqTbzZXsH9JsViSEoCkIkGBg5K1/7ufjElWQxYByGr/9iSsqP2j/XTjAT4+eR+3/8rbHru+MYSuDVECUDlajw9NolgEPjszWbWWhu8ANKVMPNsetz1uoQAMDE0BAD49LQfgUJeFcFAQwErq77VgSMTo5OUZjE0uWs/IrRyu3MnZnmNFDbz8dIIAVLQOjj0c/cv9XK3WRk0D6GyN4Mk19rV/br6IL4dLAEja0O7NcaxJmQTgZHR+8/M0ph78t/4fHZ/HmV9npdYE/b0WAZQqZAoc6pKr/ZebdI8NyVZDdQRQqn3bEkjFArbH3csu4LuLM0v+7sTZKeQL9nuN25pC6GyNEEAl9jN4bhpz+aWDPD61gB8uZVdVFngCQINl4rktcn1/u8lWdjJ+tTuJkCkIAAD6eyyYEsX/nYk8fry68gj/6vw0ZufsG3SpWAD7tiUIoJzWw8DD1sNKyuYK+Pr8tNI1R00DSLdE0N4cdlT9lOq45KLs+S0xNFqmvwHI7t258vscRm7lpI79fmQGEzMLtseZhsCRHr1rAq1/IxYMCFz4cAPqEwFtAfjldg6737vhzwzYm45rDT4AtDeHkW6J+BNAxiO1uM4tjNoA1CcC2NMR9wSAw90WggHhLwBHevS99FKDYW867i8AXmqI6bRDLQDam8PoaAl7CsCejjgeTQb8ASDjwZ1qwYDAa93uT8auLwMXFz9yff+ha7M48MFNx/c89X4r1kvsssv01eGjbydqOwNe2BpHg+Ty/8TZKSX3/FzyOlvXhbF5bbi2AcjuzSkWgcFhRQDOyV/HbXt0FUAqFsBLki3g09dm8ce9vJL7XhzN4frYnHR5LNMaX5UAyvkQRJX9/KNBySx4LOnuAtFVALLpXSgCXwyrBVCODbm5hdE1AG1NIWx/Qq7pdepqFn/ezyu9/4WbOfwmaUMvphN4JB6oLQDlrHxV28+/NjQs90lZyBQ47NKagN8Zp1n8rggCIACKAAiAIgACoHQAUPVfQanydffoJsEMoAURAGhDeuyHGUALoozSlKDcs5//ZQAhuBt8WpAX5wBmgXujf9kMIAR3gr+iBRFC9YNvOwcQQnWDLzUJE0L1gg8AZQWXOyjUBb6iMpTZoD5GjgLKjHA+MJWNaL/BUOUGfwNzi2mlF1jb7QAAAABJRU5ErkJggg==";
 
 fn welcome(to: &str) -> String {
     format!(
@@ -18,7 +19,7 @@ Content-Type: multipart/related; boundary=\"rel\"\r\n\r\n--rel\r\nContent-Type: 
 <p>Thanks for signing up. Please confirm your email address.</p>\
 <p><a href=\"https://shop.acme.test/confirm?token=f3a9c1\" style=\"background:#1565d8;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none\">Confirm my email</a></p>\
 <p style=\"color:#888;font-size:12px\">You received this email because you created an account.</p></div>\r\n--alt--\r\n\
---rel\r\nContent-Type: image/png\r\nContent-ID: <logo@acme>\r\nContent-Disposition: inline\r\nContent-Transfer-Encoding: base64\r\n\r\n{PIXEL_PNG}\r\n--rel--\r\n"
+--rel\r\nContent-Type: image/png\r\nContent-ID: <logo@acme>\r\nContent-Disposition: inline\r\nContent-Transfer-Encoding: base64\r\n\r\n{LOGO_PNG}\r\n--rel--\r\n"
     )
 }
 
