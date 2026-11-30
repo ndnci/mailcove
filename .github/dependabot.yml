@@ -1,16 +1,28 @@
+# Minor and patch updates are grouped weekly. Major versions change APIs (e.g. rand 0.9,
+# TypeScript 7) and are upgraded deliberately, so they are not proposed automatically.
 version: 2
 updates:
   - package-ecosystem: cargo
     directory: /
     schedule: { interval: weekly }
-    groups: { rust: { patterns: ["*"] } }
+    groups:
+      rust: { patterns: ["*"], update-types: [minor, patch] }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
-    groups: { npm: { patterns: ["*"] } }
+    groups:
+      npm: { patterns: ["*"], update-types: [minor, patch] }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
   - package-ecosystem: docker
     directory: /
     schedule: { interval: monthly }
