@@ -1,0 +1,33 @@
+# Mailcove for Coolify (Resources → New → Docker Compose Empty, paste this file).
+#
+# Coolify generates SERVICE_FQDN_MAILCOVE_8025 (assign a domain to the `mailcove` service; its
+# proxy terminates HTTPS) and SERVICE_PASSWORD_ADMIN. Open TCP 1025 (or map it to 587) on the
+# server firewall so your applications can deliver mail. The same file works on other
+# compose-based platforms (Dokploy, CapRover, …) after replacing the SERVICE_* variables.
+services:
+  mailcove:
+    image: ghcr.io/ndnci/mailcove:${MAILCOVE_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "${MAILCOVE_SMTP_PORT:-1025}:1025"
+    environment:
+      - SERVICE_FQDN_MAILCOVE_8025
+      - MAILCOVE_MODE=staging
+      - MAILCOVE_HTTP__PUBLIC_URL=${SERVICE_FQDN_MAILCOVE}
+      - MAILCOVE_HTTP__TRUST_PROXY=true
+      - MAILCOVE_SMTP__TLS=true
+      - MAILCOVE_AUTH__INITIAL_ADMIN_EMAIL=${MAILCOVE_ADMIN_EMAIL:-admin@example.com}
+      - MAILCOVE_AUTH__INITIAL_ADMIN_PASSWORD=${SERVICE_PASSWORD_ADMIN}
+      - MAILCOVE_RETENTION__DEFAULT_HOURS=${MAILCOVE_RETENTION_HOURS:-168}
+      - MAILCOVE_WEBHOOKS__ALLOW_PRIVATE_NETWORKS=false
+      - MAILCOVE_LOG__FORMAT=json
+    volumes:
+      - mailcove-data:/data
+    healthcheck:
+      test: ["CMD", "/mailcove", "healthcheck"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  mailcove-data:

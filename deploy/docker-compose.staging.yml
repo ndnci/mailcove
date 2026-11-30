@@ -1,0 +1,42 @@
+# Mailcove for a shared staging server, behind a TLS-terminating reverse proxy.
+#   cp deploy/.env.example deploy/.env && edit it
+#   docker compose -f deploy/docker-compose.staging.yml --env-file deploy/.env up -d
+services:
+  mailcove:
+    image: ghcr.io/ndnci/mailcove:${MAILCOVE_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      # SMTP with STARTTLS (and implicit TLS on 465). Restrict with a firewall if possible.
+      - "587:1025"
+      - "465:1465"
+      # The UI/API is published by the reverse proxy; expose it on localhost only.
+      - "127.0.0.1:8025:8025"
+    environment:
+      MAILCOVE_MODE: staging
+      MAILCOVE_HTTP__PUBLIC_URL: ${MAILCOVE_PUBLIC_URL:?set MAILCOVE_PUBLIC_URL}
+      MAILCOVE_HTTP__TRUST_PROXY: "true"
+      MAILCOVE_SMTP__HOSTNAME: ${MAILCOVE_SMTP_HOSTNAME:-mailcove}
+      MAILCOVE_SMTP__TLS: "true"
+      MAILCOVE_SMTP__TLS_LISTEN: 0.0.0.0:1465
+      MAILCOVE_SMTP__ALLOW_INSECURE_AUTH: "false"
+      # Optional: mount real certificates and uncomment (self-signed otherwise).
+      # MAILCOVE_SMTP__TLS_CERT: /certs/fullchain.pem
+      # MAILCOVE_SMTP__TLS_KEY: /certs/privkey.pem
+      MAILCOVE_AUTH__INITIAL_ADMIN_EMAIL: ${MAILCOVE_ADMIN_EMAIL:-}
+      MAILCOVE_AUTH__INITIAL_ADMIN_PASSWORD: ${MAILCOVE_ADMIN_PASSWORD:-}
+      MAILCOVE_RETENTION__DEFAULT_HOURS: ${MAILCOVE_RETENTION_HOURS:-168}
+      MAILCOVE_WEBHOOKS__ALLOW_PRIVATE_NETWORKS: "false"
+      MAILCOVE_LOG__FORMAT: json
+      # Single sign-on (optional).
+      MAILCOVE_OIDC__ENABLED: ${MAILCOVE_OIDC_ENABLED:-false}
+      MAILCOVE_OIDC__ISSUER_URL: ${MAILCOVE_OIDC_ISSUER_URL:-}
+      MAILCOVE_OIDC__CLIENT_ID: ${MAILCOVE_OIDC_CLIENT_ID:-}
+      MAILCOVE_OIDC__CLIENT_SECRET: ${MAILCOVE_OIDC_CLIENT_SECRET:-}
+      MAILCOVE_OIDC__DISPLAY_NAME: ${MAILCOVE_OIDC_DISPLAY_NAME:-SSO}
+      MAILCOVE_OIDC__AUTO_CREATE_USERS: ${MAILCOVE_OIDC_AUTO_CREATE_USERS:-false}
+    volumes:
+      - mailcove-data:/data
+      # - ./certs:/certs:ro
+
+volumes:
+  mailcove-data:

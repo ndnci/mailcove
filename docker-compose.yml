@@ -1,0 +1,19 @@
+# Mailcove for local development: no sign-in, any SMTP client accepted.
+#   docker compose up -d
+#   SMTP: localhost:1025   UI/API: http://localhost:8025
+services:
+  mailcove:
+    image: ghcr.io/ndnci/mailcove:${MAILCOVE_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    environment:
+      MAILCOVE_MODE: local
+      # Keep messages for 3 days; remove to keep them forever.
+      MAILCOVE_RETENTION__DEFAULT_HOURS: "72"
+    volumes:
+      - mailcove-data:/data
+
+volumes:
+  mailcove-data:

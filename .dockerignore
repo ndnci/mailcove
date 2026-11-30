@@ -1,0 +1,9 @@
+target
+.cache
+**/node_modules
+web/dist
+docs/.vitepress/dist
+docs/.vitepress/cache
+data
+.git
+*.db

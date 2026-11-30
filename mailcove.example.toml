@@ -1,0 +1,69 @@
+# Mailcove configuration example. Copy to `mailcove.toml` (read from the working directory) or
+# pass `--config path/to/file.toml`. Every key can also be set with an environment variable:
+# MAILCOVE_<SECTION>__<KEY>, e.g. MAILCOVE_SMTP__LISTEN=0.0.0.0:2525. CLI flags win over both.
+
+# `local`: no sign-in, unauthenticated SMTP, simple UI. `staging`: sign-in and SMTP auth required.
+mode = "local"
+# SQLite file, or ":memory:" for an ephemeral store (CI).
+database = "mailcove.db"
+# Seed demo projects and messages.
+demo = false
+
+[http]
+listen = "0.0.0.0:8025"
+# Public URL used in share links, OIDC redirects and webhook payloads.
+# public_url = "https://mail.staging.example.com"
+trust_proxy = false
+
+[smtp]
+listen = "0.0.0.0:1025"
+hostname = "mailcove"
+max_message_size = 26214400   # 25 MiB
+max_recipients = 500
+max_connections = 512
+# require_auth = true          # default: false in local mode, true in staging mode
+tls = false                    # STARTTLS (self-signed unless a certificate is given)
+# tls_listen = "0.0.0.0:1465"  # implicit TLS (SMTPS)
+# tls_cert = "/certs/fullchain.pem"
+# tls_key = "/certs/privkey.pem"
+allow_insecure_auth = true
+
+[auth]
+# enabled = true               # default: false in local mode, true in staging mode
+session_ttl_hours = 168
+password_login = true
+login_rate_limit = 10          # failed logins per IP and minute
+# initial_admin_email = "admin@example.com"
+# initial_admin_password = "change-me-please"
+
+[oidc]
+enabled = false
+issuer_url = "https://accounts.example.com"
+client_id = ""
+client_secret = ""
+display_name = "Company SSO"
+scopes = ["email", "profile"]
+auto_create_users = false
+allowed_domains = []           # e.g. ["example.com"]
+admin_emails = []
+# groups_claim = "groups"
+# admin_group = "mailcove-admins"
+
+[retention]
+default_hours = 0              # 0 = keep forever; projects can override
+default_max_messages = 0       # 0 = unlimited; oldest are pruned first
+sweep_interval_secs = 60
+
+[webhooks]
+timeout_secs = 10
+max_attempts = 5
+allow_private_networks = true  # set to false on shared servers (SSRF protection)
+max_inline_attachment = 5242880
+
+[ui]
+default_mode = "simple"        # or "advanced"
+docs_url = "https://ndnci.github.io/mailcove/"
+
+[log]
+level = "info"                 # or e.g. "mailcove=debug,tower_http=info"
+format = "text"                # or "json"
