@@ -1,0 +1,109 @@
+name: Release
+
+# On a version tag (v1.2.3): build standalone binaries for Linux (static musl), macOS and
+# Windows, then publish a GitHub release with checksums and the matching CHANGELOG section.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter mailcove-web
+      - run: pnpm --filter mailcove-web build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+
+  linux:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build static binaries
+        run: docker buildx build --target binaries --platform linux/amd64,linux/arm64 --output type=local,dest=out .
+      - name: Package
+        run: |
+          mkdir dist
+          for arch in amd64 arm64; do
+            for edition in full headless; do
+              name=mailcove-${GITHUB_REF_NAME}-linux-${arch}$( [ $edition = headless ] && echo -headless )
+              mkdir "$name" && cp "out/linux_${arch}/mailcove-${edition}" "$name/mailcove" && cp README.md LICENSE mailcove.example.toml "$name/"
+              tar czf "dist/$name.tar.gz" "$name"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-linux
+          path: dist/*
+
+  native:
+    needs: web
+    strategy:
+      matrix:
+        include:
+          - { os: macos-14, target: aarch64-apple-darwin, name: macos-arm64, ext: "" }
+          - { os: macos-14, target: x86_64-apple-darwin, name: macos-amd64, ext: "" }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-amd64, ext: ".exe" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        run: |
+          name=mailcove-${GITHUB_REF_NAME}-${{ matrix.name }}
+          mkdir -p "$name" dist
+          cp target/${{ matrix.target }}/release/mailcove${{ matrix.ext }} "$name/"
+          cp README.md LICENSE mailcove.example.toml "$name/"
+          if [ "${{ matrix.ext }}" = ".exe" ]; then 7z a "dist/$name.zip" "$name" >/dev/null; else tar czf "dist/$name.tar.gz" "$name"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.name }}
+          path: dist/*
+
+  publish:
+    needs: [linux, native]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+      - name: Checksums and notes
+        run: |
+          cd dist && sha256sum * > SHA256SUMS && cd ..
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
+          cat >> notes.md <<EOF
+
+          ### Docker images
+          - \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/mailcove:${version}\` — SMTP + API + web UI
+          - \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/mailcove-headless:${version}\` — SMTP + API (CI)
+          EOF
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
+          files: dist/*
