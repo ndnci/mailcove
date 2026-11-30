@@ -63,6 +63,15 @@ pub struct Parsed {
     pub codes: Vec<String>,
 }
 
+/// The real `text/plain` body. `mail-parser` synthesizes text from HTML-only messages without
+/// separators between elements, so those fall back to our own HTML-to-text conversion.
+fn plain_text(msg: &Message<'_>) -> Option<String> {
+    msg.text_bodies().find_map(|p| match &p.body {
+        mail_parser::PartType::Text(t) => Some(t.to_string()),
+        _ => None,
+    })
+}
+
 pub fn parse(raw: &[u8]) -> Option<Message<'_>> {
     MessageParser::default().parse(raw)
 }
@@ -85,7 +94,7 @@ pub fn index(raw: &[u8]) -> Indexed {
         let text = String::from_utf8_lossy(raw).to_string();
         return Indexed { snippet: snippet(&text), search_body: text, ..Default::default() };
     };
-    let text = msg.body_text(0).map(|t| t.to_string());
+    let text = plain_text(&msg);
     let html = msg.body_html(0).map(|h| h.to_string());
     let has_html = msg.html_body_count() > 0 && html.is_some();
     let body = match (&text, &html) {
@@ -144,7 +153,7 @@ pub fn details(raw: &[u8]) -> Parsed {
         };
     };
     let headers = msg.headers_raw().map(|(name, value)| Header { name: name.to_string(), value: unfold(value) }).collect();
-    let text = msg.body_text(0).map(|t| t.to_string());
+    let text = plain_text(&msg);
     let html = if msg.html_body_count() > 0 { msg.body_html(0).map(|h| h.to_string()) } else { None };
     let attachments = msg
         .attachments()
@@ -336,6 +345,14 @@ mod tests {
     #[test]
     fn html_to_text_strips_markup() {
         assert_eq!(html_to_text("<style>p{}</style><p>Hello&nbsp;<b>world</b></p><p>Bye</p>"), "Hello world\nBye");
+    }
+
+    #[test]
+    fn html_only_snippet_keeps_word_boundaries() {
+        let raw = b"Subject: x\r\nContent-Type: text/html\r\n\r\n<p>Hi Carol,</p><p><b>Bob</b> invited you</p>\r\n";
+        let idx = index(raw);
+        assert!(idx.snippet.contains("Bob invited"), "{}", idx.snippet);
+        assert!(details(raw).text.is_none());
     }
 
     #[test]
