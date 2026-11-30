@@ -1,0 +1,20 @@
+{
+  "name": "mailcove",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lightweight SMTP capture server with a modern web UI, built for local development, staging and CI.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.2.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter mailcove-web dev",
+    "build": "pnpm --filter mailcove-web build",
+    "lint": "pnpm --filter mailcove-web lint",
+    "typecheck": "pnpm --filter mailcove-web typecheck",
+    "test": "pnpm --filter mailcove-web test",
+    "docs:dev": "pnpm --filter mailcove-docs dev",
+    "docs:build": "pnpm --filter mailcove-docs build"
+  }
+}
