@@ -24,6 +24,9 @@
   html {
     @apply bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
   }
+  html.dark {
+    color-scheme: dark;
+  }
   body {
     @apply min-h-screen text-sm;
   }
@@ -130,4 +133,11 @@
 
 .scroll-thin {
   scrollbar-width: thin;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

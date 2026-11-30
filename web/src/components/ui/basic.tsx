@@ -142,7 +142,7 @@ export interface TabItem<K extends string> {
 
 export function Tabs<K extends string>({ items, value, onChange, className }: { items: TabItem<K>[]; value: K; onChange: (k: K) => void; className?: string }) {
   return (
-    <div role="tablist" className={cx('scroll-thin flex gap-1 overflow-x-auto border-b divider', className)}>
+    <div role="tablist" className={cx('no-scrollbar flex gap-1 overflow-x-auto border-b divider', className)}>
       {items.map((item) => (
         <button
           key={item.key}

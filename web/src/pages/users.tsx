@@ -6,7 +6,8 @@ import { useApp } from '../lib/app'
 import { invalidate, useQuery } from '../lib/query'
 import { formatDateTime } from '../lib/format'
 import type { User } from '../lib/types'
-import { Avatar, PageHeader, PageLoader } from '../components/ui/basic'
+import { Avatar, Field, PageHeader, PageLoader } from '../components/ui/basic'
+import { Modal } from '../components/ui/modal'
 import { Menu, MenuItem } from '../components/ui/menu'
 import { useFeedback } from '../components/ui/feedback'
 import { CreateUserModal } from '../components/forms/forms'
@@ -18,6 +19,8 @@ export function UsersPage() {
   const { confirm, toast, error } = useFeedback()
   const users = useQuery<User[]>(me?.instance_admin && system.auth.enabled ? '/users' : null)
   const [create, setCreate] = useState(false)
+  const [resetting, setResetting] = useState<User | null>(null)
+  const [newPassword, setNewPassword] = useState('')
   if (!me?.instance_admin || !system.auth.enabled) return <NotFoundPage />
 
   const update = async (u: User, body: Record<string, unknown>, done: string) => {
@@ -29,9 +32,15 @@ export function UsersPage() {
       error(e)
     }
   }
-  const resetPassword = async (u: User) => {
-    const password = window.prompt(t('users.newPasswordPrompt', { email: u.email }))
-    if (password) await update(u, { password }, t('users.passwordReset'))
+  const resetPassword = (u: User) => {
+    setNewPassword('')
+    setResetting(u)
+  }
+  const submitPassword = async (e: Event) => {
+    e.preventDefault()
+    if (!resetting) return
+    await update(resetting, { password: newPassword }, t('users.passwordReset'))
+    setResetting(null)
   }
   const remove = async (u: User) => {
     if (!(await confirm({ title: t('users.deleteTitle'), message: t('users.deleteMessage', { email: u.email }), danger: true, confirmLabel: t('common.delete') }))) return
@@ -106,6 +115,23 @@ export function UsersPage() {
         </div>
       )}
       <CreateUserModal open={create} onClose={() => setCreate(false)} />
+      <Modal
+        open={resetting !== null}
+        onClose={() => setResetting(null)}
+        size="sm"
+        title={t('users.resetPassword')}
+        footer={
+          <button type="submit" form="reset-password" className="btn btn-primary">
+            {t('common.save')}
+          </button>
+        }
+      >
+        <form id="reset-password" onSubmit={submitPassword}>
+          <Field label={t('users.newPasswordPrompt', { email: resetting?.email ?? '' })}>
+            <input type="password" className="input" value={newPassword} onInput={(e) => setNewPassword(e.currentTarget.value)} minLength={10} autoComplete="new-password" required autoFocus />
+          </Field>
+        </form>
+      </Modal>
     </div>
   )
 }

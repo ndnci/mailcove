@@ -181,7 +181,7 @@
     },
     "tags": "Tags",
     "tagsPlaceholder": "Comma-separated tags",
-    "testingHint": "The same data is returned by the API (`links`, `codes`) and in webhook payloads, so tests never have to parse HTML.",
+    "testingHint": "The same data is returned by the API (links, codes) and in webhook payloads, so tests never have to parse HTML.",
     "to": "To",
     "toShort": "to {{to}}",
     "unknownSender": "Unknown sender",
@@ -373,7 +373,7 @@
     },
     "hints": {
       "curl": "The wait endpoint answers 200 with the messages, or 408 on timeout; assert answers 417 when expectations fail.",
-      "cli": "`mailcove wait` exits with code 1 on timeout, which fails the CI step on its own.",
+      "cli": "mailcove wait exits with code 1 on timeout, which fails the CI step on its own.",
       "playwright": "Use a unique recipient per test so parallel runs never see each other's emails.",
       "actions": "The headless image ships the API and SMTP server without the UI: ideal as a CI service container.",
       "webhook": "Always verify the signature and the timestamp before trusting a payload."
