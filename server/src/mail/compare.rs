@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use similar::{ChangeTag, TextDiff};
 
-use super::parse::Parsed;
+use super::parse::{html_to_text, Parsed};
 
 #[derive(Debug, Serialize)]
 pub struct DiffLine {
@@ -86,8 +86,8 @@ pub fn compare(left: Side<'_>, right: Side<'_>) -> Comparison {
         }
     }
 
-    let lt = left.parsed.text.clone().unwrap_or_default();
-    let rt = right.parsed.text.clone().unwrap_or_default();
+    let lt = readable_text(left.parsed);
+    let rt = readable_text(right.parsed);
     let text_diff = TextDiff::from_lines(&lt, &rt);
     let similarity = text_diff.ratio();
     let text = lines(&text_diff);
@@ -115,6 +115,16 @@ fn lines<'a>(diff: &TextDiff<'a, 'a, 'a, str>) -> Vec<DiffLine> {
             value: c.value().trim_end_matches(['\r', '\n']).to_string(),
         })
         .collect()
+}
+
+/// The text part, or the text extracted from the HTML part for HTML-only messages, so that
+/// the text diff and the similarity stay meaningful.
+fn readable_text(p: &Parsed) -> String {
+    match (&p.text, &p.html) {
+        (Some(t), _) if !t.trim().is_empty() => t.replace("\r\n", "\n"),
+        (_, Some(h)) => html_to_text(h) + "\n",
+        _ => String::new(),
+    }
 }
 
 /// One tag or text run per line so that HTML diffs stay readable.
@@ -156,5 +166,14 @@ mod tests {
         assert_eq!(cmp.fields[0].field, "subject");
         assert!(cmp.text.iter().any(|l| l.tag == "insert" && l.value == "line 2"));
         assert!(cmp.headers.iter().any(|h| h.field == "subject"));
+    }
+
+    #[test]
+    fn html_only_messages_compare_their_text() {
+        let a = details(b"Subject: A\r\n\r\nWelcome aboard\r\nConfirm your email\r\n");
+        let b = details(b"Subject: A\r\nContent-Type: text/html\r\n\r\n<p>Welcome aboard</p><p>Confirm your address</p>\r\n");
+        let cmp = compare(Side { subject: "A", from: "", to: "", parsed: &a }, Side { subject: "A", from: "", to: "", parsed: &b });
+        assert!(cmp.similarity > 0.4, "{}", cmp.similarity);
+        assert!(cmp.text.iter().any(|l| l.tag == "equal" && l.value == "Welcome aboard"));
     }
 }
