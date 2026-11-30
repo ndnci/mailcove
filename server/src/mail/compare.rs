@@ -67,7 +67,12 @@ pub fn compare(left: Side<'_>, right: Side<'_>) -> Comparison {
             if VOLATILE_HEADERS.contains(&key.as_str()) {
                 continue;
             }
-            map.entry(key).and_modify(|v| { v.push_str(" | "); v.push_str(&h.value) }).or_insert_with(|| h.value.clone());
+            map.entry(key)
+                .and_modify(|v| {
+                    v.push_str(" | ");
+                    v.push_str(&h.value)
+                })
+                .or_insert_with(|| h.value.clone());
         }
         map
     };
@@ -92,10 +97,8 @@ pub fn compare(left: Side<'_>, right: Side<'_>) -> Comparison {
 
     let links_added = right.parsed.links.iter().filter(|l| !left.parsed.links.contains(l)).cloned().collect::<Vec<_>>();
     let links_removed = left.parsed.links.iter().filter(|l| !right.parsed.links.contains(l)).cloned().collect::<Vec<_>>();
-    let identical = fields.is_empty()
-        && headers.is_empty()
-        && text.iter().all(|l| l.tag == "equal")
-        && html.iter().all(|l| l.tag == "equal");
+    let identical =
+        fields.is_empty() && headers.is_empty() && text.iter().all(|l| l.tag == "equal") && html.iter().all(|l| l.tag == "equal");
     Comparison { identical, similarity, fields, headers, text, html, links_added, links_removed }
 }
 

@@ -93,13 +93,8 @@ impl Filter {
                 parts.push(p);
             }
         }
-        let columns: [(&str, &Vec<String>); 5] = [
-            ("sender", &self.from),
-            ("recipients", &self.to),
-            ("subject", &self.subject),
-            ("body", &self.body),
-            ("headers", &self.header),
-        ];
+        let columns: [(&str, &Vec<String>); 5] =
+            [("sender", &self.from), ("recipients", &self.to), ("subject", &self.subject), ("body", &self.body), ("headers", &self.header)];
         for (col, values) in columns {
             for v in values {
                 if let Some(p) = phrase(v) {
@@ -120,10 +115,7 @@ fn is_key(k: &str) -> bool {
 
 /// Quoted FTS5 phrase with prefix matching on the last token.
 fn phrase(value: &str) -> Option<String> {
-    let cleaned: String = value
-        .chars()
-        .map(|c| if c.is_alphanumeric() || c == '\'' { c } else { ' ' })
-        .collect();
+    let cleaned: String = value.chars().map(|c| if c.is_alphanumeric() || c == '\'' { c } else { ' ' }).collect();
     let words: Vec<&str> = cleaned.split_whitespace().collect();
     if words.is_empty() {
         return None;

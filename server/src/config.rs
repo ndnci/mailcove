@@ -257,12 +257,7 @@ impl Config {
             Some(path) => figment = figment.merge(Toml::file_exact(path)),
             None => figment = figment.merge(Toml::file("mailcove.toml")),
         }
-        figment = figment.merge(
-            Env::prefixed("MAILCOVE_")
-                .ignore(&["CONFIG"])
-                .split("__")
-                .map(|k| k.as_str().to_ascii_lowercase().into()),
-        );
+        figment = figment.merge(Env::prefixed("MAILCOVE_").ignore(&["CONFIG"]).split("__").map(|k| k.as_str().to_ascii_lowercase().into()));
         let mut config: Config = figment.extract()?;
         if let Some(mode) = cli.mode {
             config.mode = mode;

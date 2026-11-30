@@ -101,10 +101,7 @@ pub fn index(raw: &[u8]) -> Indexed {
         headers.push('\n');
     }
     let header_value = |name: &str| {
-        msg.headers_raw()
-            .find(|(n, _)| n.eq_ignore_ascii_case(name))
-            .map(|(_, v)| v.trim().to_string())
-            .filter(|v| !v.is_empty())
+        msg.headers_raw().find(|(n, _)| n.eq_ignore_ascii_case(name)).map(|(_, v)| v.trim().to_string()).filter(|v| !v.is_empty())
     };
     let tags = header_value("X-Tags")
         .or_else(|| header_value("X-Mailcove-Tags"))
@@ -146,10 +143,7 @@ pub fn details(raw: &[u8]) -> Parsed {
             attachments: vec![],
         };
     };
-    let headers = msg
-        .headers_raw()
-        .map(|(name, value)| Header { name: name.to_string(), value: unfold(value) })
-        .collect();
+    let headers = msg.headers_raw().map(|(name, value)| Header { name: name.to_string(), value: unfold(value) }).collect();
     let text = msg.body_text(0).map(|t| t.to_string());
     let html = if msg.html_body_count() > 0 { msg.body_html(0).map(|h| h.to_string()) } else { None };
     let attachments = msg
@@ -157,10 +151,7 @@ pub fn details(raw: &[u8]) -> Parsed {
         .enumerate()
         .map(|(i, part)| Attachment {
             index: i as u32,
-            filename: part
-                .attachment_name()
-                .map(str::to_string)
-                .unwrap_or_else(|| format!("attachment-{}", i + 1)),
+            filename: part.attachment_name().map(str::to_string).unwrap_or_else(|| format!("attachment-{}", i + 1)),
             content_type: content_type(part),
             size: part.contents().len(),
             content_id: part.content_id().map(|c| c.trim_matches(['<', '>']).to_string()),

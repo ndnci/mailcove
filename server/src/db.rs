@@ -54,9 +54,7 @@ pub fn new_id() -> String {
 
 /// Converts stored milliseconds to an RFC 3339 timestamp for the API.
 pub fn to_rfc3339(ms: i64) -> String {
-    chrono::DateTime::from_timestamp_millis(ms)
-        .unwrap_or_default()
-        .to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
+    chrono::DateTime::from_timestamp_millis(ms).unwrap_or_default().to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
 }
 
 pub fn opt_rfc3339(ms: Option<i64>) -> Option<String> {
@@ -66,7 +64,14 @@ pub fn opt_rfc3339(ms: Option<i64>) -> Option<String> {
 #[cfg(test)]
 pub async fn test_pool() -> Db {
     let options = SqliteConnectOptions::from_str("sqlite::memory:").unwrap().foreign_keys(true);
-    let pool = SqlitePoolOptions::new().max_connections(1).connect_with(options).await.unwrap();
+    let pool = SqlitePoolOptions::new()
+        .min_connections(1)
+        .max_connections(1)
+        .idle_timeout(None)
+        .max_lifetime(None)
+        .connect_with(options)
+        .await
+        .unwrap();
     sqlx::migrate!("./migrations").run(&pool).await.unwrap();
     pool
 }
