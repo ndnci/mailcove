@@ -5,7 +5,7 @@
 | Image | Size | Contents |
 | --- | --- | --- |
 | `ghcr.io/ndnci/mailcove` | ~11 MB | SMTP + API + web UI |
-| `ghcr.io/ndnci/mailcove-headless` | ~9 MB | SMTP + API |
+| `ghcr.io/ndnci/mailcove-headless` | ~11 MB | SMTP + API (no UI) |
 
 Both are multi-architecture (`linux/amd64`, `linux/arm64`), built `FROM scratch` with a single
 static binary, run as UID/GID `65532`, store data in the `/data` volume and declare a
