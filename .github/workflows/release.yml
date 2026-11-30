@@ -21,7 +21,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter mailcove-web
       - run: pnpm --filter mailcove-web build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: web-dist
           path: web/dist
@@ -44,7 +44,7 @@ jobs:
               tar czf "dist/$name.tar.gz" "$name"
             done
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-linux
           path: dist/*
@@ -76,7 +76,7 @@ jobs:
           cp target/${{ matrix.target }}/release/mailcove${{ matrix.ext }} "$name/"
           cp README.md LICENSE mailcove.example.toml "$name/"
           if [ "${{ matrix.ext }}" = ".exe" ]; then 7z a "dist/$name.zip" "$name" >/dev/null; else tar czf "dist/$name.tar.gz" "$name"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.name }}
           path: dist/*
