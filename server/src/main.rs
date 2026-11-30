@@ -36,7 +36,8 @@ use crate::state::AppState;
 
 fn init_tracing(config: &Config) {
     let filter = EnvFilter::try_from_env("MAILCOVE_LOG").unwrap_or_else(|_| EnvFilter::new(&config.log.level));
-    let builder = tracing_subscriber::fmt().with_env_filter(filter).with_target(false);
+    let ansi = std::io::IsTerminal::is_terminal(&std::io::stdout());
+    let builder = tracing_subscriber::fmt().with_env_filter(filter).with_target(false).with_ansi(ansi);
     if config.log.format == "json" {
         builder.json().init();
     } else {

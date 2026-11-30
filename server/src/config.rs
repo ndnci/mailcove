@@ -231,22 +231,22 @@ impl Default for LogConfig {
 #[derive(Debug, Default, Clone, clap::Args)]
 pub struct CliOverrides {
     /// Path to a TOML configuration file.
-    #[arg(long, short = 'c', env = "MAILCOVE_CONFIG")]
+    #[arg(long, short = 'c', env = "MAILCOVE_CONFIG", global = true)]
     pub config: Option<PathBuf>,
     /// `local` (no login) or `staging` (login + SMTP auth).
-    #[arg(long, value_enum)]
+    #[arg(long, value_enum, global = true)]
     pub mode: Option<Mode>,
     /// SQLite database path or `:memory:`.
-    #[arg(long)]
+    #[arg(long, global = true)]
     pub database: Option<String>,
     /// HTTP listen address.
-    #[arg(long)]
+    #[arg(long, global = true)]
     pub http: Option<String>,
     /// SMTP listen address.
-    #[arg(long)]
+    #[arg(long, global = true)]
     pub smtp: Option<String>,
     /// Seed demo data.
-    #[arg(long)]
+    #[arg(long, global = true)]
     pub demo: bool,
 }
 
