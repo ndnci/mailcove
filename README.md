@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/public/screenshots/presentation.png" alt="Mailcove in light and dark mode" width="100%">
+  <a href="docs/public/screenshots/presentation.png"><img src="docs/public/screenshots/presentation.png" alt="Mailcove in light and dark mode" width="100%"></a>
 </p>
 
 ---
@@ -63,24 +63,24 @@ messages.
 
 ## Screenshots
 
-Screenshots follow your GitHub theme (light or dark).
+Screenshots follow your GitHub theme (light or dark). Click one to open it full size.
 
 <table>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/simple-dark.png"><img src="docs/public/screenshots/simple-light.png" alt="Simple mode"></picture><p align="center"><sub><b>Simple mode</b></sub></p></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/codes-dark.png"><img src="docs/public/screenshots/codes-light.png" alt="Links and one-time codes"></picture><p align="center"><sub><b>Links and one-time codes</b></sub></p></td>
+    <td width="50%"><a href="docs/public/screenshots/simple-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/simple-dark.png"><img src="docs/public/screenshots/simple-light.png" alt="Simple mode"></picture></a><p align="center"><sub><b>Simple mode</b> · <a href="docs/public/screenshots/simple-light.png">light</a> · <a href="docs/public/screenshots/simple-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="docs/public/screenshots/codes-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/codes-dark.png"><img src="docs/public/screenshots/codes-light.png" alt="Links and one-time codes"></picture></a><p align="center"><sub><b>Links and one-time codes</b> · <a href="docs/public/screenshots/codes-light.png">light</a> · <a href="docs/public/screenshots/codes-dark.png">dark</a></sub></p></td>
   </tr>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/quick-actions-dark.png"><img src="docs/public/screenshots/quick-actions-light.png" alt="Quick actions"></picture><p align="center"><sub><b>Quick actions</b></sub></p></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/automation-dark.png"><img src="docs/public/screenshots/automation-light.png" alt="Automation recipes"></picture><p align="center"><sub><b>Automation recipes</b></sub></p></td>
+    <td width="50%"><a href="docs/public/screenshots/quick-actions-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/quick-actions-dark.png"><img src="docs/public/screenshots/quick-actions-light.png" alt="Quick actions"></picture></a><p align="center"><sub><b>Quick actions</b> · <a href="docs/public/screenshots/quick-actions-light.png">light</a> · <a href="docs/public/screenshots/quick-actions-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="docs/public/screenshots/automation-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/automation-dark.png"><img src="docs/public/screenshots/automation-light.png" alt="Automation recipes"></picture></a><p align="center"><sub><b>Automation recipes</b> · <a href="docs/public/screenshots/automation-light.png">light</a> · <a href="docs/public/screenshots/automation-dark.png">dark</a></sub></p></td>
   </tr>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/webhooks-dark.png"><img src="docs/public/screenshots/webhooks-light.png" alt="Webhooks and deliveries"></picture><p align="center"><sub><b>Webhooks and deliveries</b></sub></p></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/inboxes-dark.png"><img src="docs/public/screenshots/inboxes-light.png" alt="Inboxes and failure simulation"></picture><p align="center"><sub><b>Inboxes and failure simulation</b></sub></p></td>
+    <td width="50%"><a href="docs/public/screenshots/webhooks-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/webhooks-dark.png"><img src="docs/public/screenshots/webhooks-light.png" alt="Webhooks and deliveries"></picture></a><p align="center"><sub><b>Webhooks and deliveries</b> · <a href="docs/public/screenshots/webhooks-light.png">light</a> · <a href="docs/public/screenshots/webhooks-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="docs/public/screenshots/inboxes-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/inboxes-dark.png"><img src="docs/public/screenshots/inboxes-light.png" alt="Inboxes and failure simulation"></picture></a><p align="center"><sub><b>Inboxes and failure simulation</b> · <a href="docs/public/screenshots/inboxes-light.png">light</a> · <a href="docs/public/screenshots/inboxes-dark.png">dark</a></sub></p></td>
   </tr>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/compare-dark.png"><img src="docs/public/screenshots/compare-light.png" alt="Email comparison"></picture><p align="center"><sub><b>Email comparison</b></sub></p></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/hero-dark.png"><img src="docs/public/screenshots/hero-light.png" alt="Advanced mode"></picture><p align="center"><sub><b>Advanced mode</b></sub></p></td>
+    <td width="50%"><a href="docs/public/screenshots/compare-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/compare-dark.png"><img src="docs/public/screenshots/compare-light.png" alt="Email comparison"></picture></a><p align="center"><sub><b>Email comparison</b> · <a href="docs/public/screenshots/compare-light.png">light</a> · <a href="docs/public/screenshots/compare-dark.png">dark</a></sub></p></td>
+    <td width="50%"><a href="docs/public/screenshots/hero-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/hero-dark.png"><img src="docs/public/screenshots/hero-light.png" alt="Advanced mode"></picture></a><p align="center"><sub><b>Advanced mode</b> · <a href="docs/public/screenshots/hero-light.png">light</a> · <a href="docs/public/screenshots/hero-dark.png">dark</a></sub></p></td>
   </tr>
 </table>
 
