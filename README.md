@@ -1,8 +1,9 @@
 <p align="center">
-  <img src="assets/logo.svg" width="72" height="72" alt="">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img src="assets/logo.png" alt="Mailcove" width="420">
+  </picture>
 </p>
-
-<h1 align="center">Mailcove</h1>
 
 <p align="center">
   <strong>Catch, inspect and test every email your apps send.</strong><br>

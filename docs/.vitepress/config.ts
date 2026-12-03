@@ -13,14 +13,14 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
+    ['link', { rel: 'icon', type: 'image/png', href: `${base}favicon.png` }],
     ['meta', { name: 'theme-color', content: '#1565d8' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:title', content: 'Mailcove documentation' }],
     ['meta', { property: 'og:description', content: 'Catch, inspect and test every email your apps send.' }],
   ],
   themeConfig: {
-    logo: '/logo.svg',
+    logo: '/logo.png',
     siteTitle: 'Mailcove',
     nav: [
       { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/' },

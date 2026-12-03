@@ -21,7 +21,7 @@ export function PageLoader() {
 }
 
 export function Logo({ size = 28 }: { size?: number }) {
-  return <img src="/logo.svg" width={size} height={size} alt="" aria-hidden="true" />
+  return <img src="/logo.png" width={size} height={size} alt="" aria-hidden="true" />
 }
 
 export function Wordmark() {

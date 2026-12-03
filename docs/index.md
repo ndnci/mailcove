@@ -6,7 +6,7 @@ hero:
   text: Catch, inspect and test every email your apps send
   tagline: A tiny SMTP capture server with a modern UI. One binary, one container, for your laptop, your staging servers and your CI pipelines.
   image:
-    src: /logo.svg
+    src: /logo.png
     alt: Mailcove
   actions:
     - theme: brand
