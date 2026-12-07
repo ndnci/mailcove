@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tabler/icons-react": "^3.54.0",
+    "@tabler/icons-react": "^3.55.0",
     "i18next": "^25.0.0",
     "preact": "^10.27.0",
     "react-i18next": "^15.5.0",
