@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
 ### Added
 
 - Opt-in IMAP server (`imap.listen`, `--imap`) to test applications that read mail: sign in
@@ -49,5 +51,6 @@ All notable changes to this project are documented here. The format follows
   `FROM scratch`), compose files for local and staging use, Coolify template, release binaries.
 - Documentation site.
 
-[Unreleased]: https://github.com/ndnci/mailcove/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ndnci/mailcove/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ndnci/mailcove/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ndnci/mailcove/releases/tag/v1.0.0

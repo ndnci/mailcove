@@ -1,6 +1,6 @@
 {
   "name": "mailcove",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Lightweight SMTP capture server with a modern web UI, built for local development, staging and CI.",
   "license": "MIT",
