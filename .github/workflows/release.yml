@@ -70,8 +70,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { os: macos-14, target: aarch64-apple-darwin, name: macos-arm64, ext: "" }
-          - { os: macos-14, target: x86_64-apple-darwin, name: macos-amd64, ext: "" }
+          - { os: macos-15, target: aarch64-apple-darwin, name: macos-arm64, ext: "" }
+          - { os: macos-15, target: x86_64-apple-darwin, name: macos-amd64, ext: "" }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-amd64, ext: ".exe" }
     runs-on: ${{ matrix.os }}
     steps:
