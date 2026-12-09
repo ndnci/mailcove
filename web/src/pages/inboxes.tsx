@@ -87,7 +87,7 @@ export function InboxesPage() {
                   </div>
                   <p className="font-mono text-xs muted">{inbox.slug}</p>
                 </div>
-                <div className="text-right">
+                <div className="text-end">
                   <p className="text-lg font-semibold">{inbox.message_count}</p>
                   <p className="text-xs muted">{t('inboxes.unread', { count: inbox.unread_count })}</p>
                 </div>
@@ -125,7 +125,7 @@ export function InboxesPage() {
                   </>
                 )}
                 {inbox.kind !== 'default' && (admin || (member && inbox.kind === 'temporary')) && (
-                  <button type="button" className="btn btn-sm btn-danger-ghost ml-auto" onClick={() => remove(inbox)}>
+                  <button type="button" className="btn btn-sm btn-danger-ghost ms-auto" onClick={() => remove(inbox)}>
                     <IconTrash size={14} /> {t('common.delete')}
                   </button>
                 )}

@@ -92,11 +92,11 @@ export function UsersPage() {
                   </td>
                   <td>
                     <span className={u.role === 'admin' ? 'badge badge-brand' : 'badge badge-gray'}>{u.role === 'admin' ? t('users.roleAdmin') : t('users.roleMember')}</span>
-                    {u.disabled && <span className="ml-1 badge badge-red">{t('users.disabled')}</span>}
+                    {u.disabled && <span className="ms-1 badge badge-red">{t('users.disabled')}</span>}
                   </td>
                   <td className="text-xs">{[u.has_password && t('users.password'), u.sso && 'SSO'].filter(Boolean).join(' · ') || '—'}</td>
                   <td className="text-xs">{formatDateTime(u.last_login_at)}</td>
-                  <td className="text-right">
+                  <td className="text-end">
                     <Menu label={t('common.actions')} trigger={<span className="btn btn-sm btn-ghost">{t('common.actions')}</span>}>
                       <MenuItem onClick={() => update(u, { role: u.role === 'admin' ? 'member' : 'admin' }, t('users.updated'))}>{u.role === 'admin' ? t('users.makeMember') : t('users.makeAdmin')}</MenuItem>
                       <MenuItem onClick={() => update(u, { disabled: !u.disabled }, t('users.updated'))}>{u.disabled ? t('users.enable') : t('users.disable')}</MenuItem>

@@ -65,7 +65,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   return (
     <FeedbackContext.Provider value={{ toast, error, confirm }}>
       {children}
-      <div className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-80 flex-col gap-2" aria-live="polite">
+      <div className="pointer-events-none fixed end-4 bottom-4 z-[60] flex w-80 flex-col gap-2" aria-live="polite">
         {toasts.map((x) => (
           <div key={x.id} className="pointer-events-auto flex items-start gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2.5 shadow-lg dark:border-zinc-700 dark:bg-zinc-900">
             {icons[x.tone]}

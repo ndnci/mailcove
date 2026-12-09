@@ -162,10 +162,10 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
       <div className="space-y-2 border-b p-3 divider">
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <IconSearch size={16} className="absolute top-2.5 left-3 muted" />
-            <input ref={searchRef} className="input pr-8 pl-9" value={search} onInput={(e) => setSearch(e.currentTarget.value)} placeholder={t('inbox.searchPlaceholder')} aria-label={t('inbox.search')} />
+            <IconSearch size={16} className="absolute top-2.5 start-3 muted" />
+            <input ref={searchRef} className="input pe-8 ps-9" value={search} onInput={(e) => setSearch(e.currentTarget.value)} placeholder={t('inbox.searchPlaceholder')} aria-label={t('inbox.search')} />
             {search && (
-              <button type="button" className="absolute top-2 right-2 muted" onClick={() => setSearch('')} aria-label={t('common.clear')}>
+              <button type="button" className="absolute top-2 end-2 muted" onClick={() => setSearch('')} aria-label={t('common.clear')}>
                 <IconX size={16} />
               </button>
             )}
@@ -263,7 +263,7 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
 
   return (
     <div className="flex h-full min-h-0">
-      <div className={cx('w-full shrink-0 border-r divider lg:w-[400px] xl:w-[440px]', selectedId && 'max-lg:hidden')}>{list}</div>
+      <div className={cx('w-full shrink-0 border-e divider lg:w-[400px] xl:w-[440px]', selectedId && 'max-lg:hidden')}>{list}</div>
       <div className={cx('min-w-0 flex-1', !selectedId && 'max-lg:hidden')}>
         {selectedId ? (
           <MessageView key={selectedId} id={selectedId} project={project} onDeleted={() => remove(selectedId)} onBack={() => navigate(projectPath(project))} />

@@ -53,7 +53,7 @@ export function SmtpSettings({ credentials, showEnv = true }: { credentials?: Cr
       {showEnv && (
         <div className="relative">
           <pre className="code">{env}</pre>
-          <div className="absolute top-1.5 right-1.5">
+          <div className="absolute top-1.5 end-1.5">
             <CopyButton value={env} className="text-zinc-300 hover:bg-zinc-800 hover:text-white" />
           </div>
         </div>

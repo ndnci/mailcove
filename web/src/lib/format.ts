@@ -13,6 +13,10 @@ export function formatBytes(bytes: number): string {
   return `${new Intl.NumberFormat(i18n.language, { maximumFractionDigits: value < 10 ? 1 : 0 }).format(value)} ${units[unit]}`
 }
 
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat(i18n.language).format(value)
+}
+
 /** "14:32" today, "Mon 14:32" this week, otherwise a short date. */
 export function formatShortDate(iso: string): string {
   const d = new Date(iso)

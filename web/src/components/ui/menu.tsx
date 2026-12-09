@@ -29,7 +29,7 @@ export function Menu({ trigger, children, align = 'end', label }: { trigger: Rea
           onClick={() => setOpen(false)}
           className={cx(
             'absolute z-40 mt-1.5 min-w-52 rounded-xl border border-zinc-200 bg-white p-1 shadow-xl dark:border-zinc-700 dark:bg-zinc-900',
-            align === 'end' ? 'right-0' : 'left-0',
+            align === 'end' ? 'end-0' : 'start-0',
           )}
         >
           {children}
@@ -41,7 +41,7 @@ export function Menu({ trigger, children, align = 'end', label }: { trigger: Rea
 
 export function MenuItem({ icon, children, onClick, href, danger, external }: { icon?: ReactNode; children: ReactNode; onClick?: () => void; href?: string; danger?: boolean; external?: boolean }) {
   const className = cx(
-    'flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm',
+    'flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-start text-sm',
     danger ? 'text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950' : 'hover:bg-zinc-100 dark:hover:bg-zinc-800',
   )
   if (href)

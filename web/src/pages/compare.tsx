@@ -143,10 +143,10 @@ function Diff({ lines }: { lines: DiffLine[] }) {
       <div className="scroll-thin max-h-[60vh] overflow-auto font-mono text-xs">
         {shown.map((l, i) => (
           <div key={i} className={cx('flex', l.tag === 'insert' && 'bg-emerald-50 dark:bg-emerald-950/30', l.tag === 'delete' && 'bg-red-50 dark:bg-red-950/30')}>
-            <span className="w-10 shrink-0 px-2 text-right select-none muted">{l.old_line ?? ''}</span>
-            <span className="w-10 shrink-0 px-2 text-right select-none muted">{l.new_line ?? ''}</span>
+            <span className="w-10 shrink-0 px-2 text-end select-none muted">{l.old_line ?? ''}</span>
+            <span className="w-10 shrink-0 px-2 text-end select-none muted">{l.new_line ?? ''}</span>
             <span className={cx('w-4 shrink-0 select-none', l.tag === 'insert' && 'text-emerald-600', l.tag === 'delete' && 'text-red-600')}>{l.tag === 'insert' ? '+' : l.tag === 'delete' ? '−' : ' '}</span>
-            <span className="flex-1 pr-3 break-all whitespace-pre-wrap">{l.value}</span>
+            <span className="flex-1 pe-3 break-all whitespace-pre-wrap">{l.value}</span>
           </div>
         ))}
       </div>

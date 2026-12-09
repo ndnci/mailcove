@@ -88,7 +88,7 @@ export function CopyField({ value, secret }: { value: string; secret?: boolean }
   const [shown, setShown] = useState(!secret)
   const { t } = useTranslation()
   return (
-    <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 py-0.5 pr-0.5 pl-3 dark:border-zinc-700 dark:bg-zinc-800/60">
+    <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-zinc-50 py-0.5 pe-0.5 ps-3 dark:border-zinc-700 dark:bg-zinc-800/60">
       <code className="min-w-0 flex-1 truncate font-mono text-xs">{shown ? value : '•'.repeat(Math.min(value.length, 24))}</code>
       {secret && (
         <button type="button" className="btn btn-sm btn-ghost" onClick={() => setShown(!shown)}>
@@ -123,7 +123,7 @@ export function Switch({ checked, onChange, label, description, disabled }: { ch
         onClick={() => onChange(!checked)}
         className={cx('relative mt-0.5 inline-flex h-5 w-9 shrink-0 rounded-full transition', checked ? 'bg-brand-600' : 'bg-zinc-300 dark:bg-zinc-700')}
       >
-        <span className={cx('absolute top-0.5 size-4 rounded-full bg-white shadow transition', checked ? 'left-[18px]' : 'left-0.5')} />
+        <span className={cx('absolute top-0.5 size-4 rounded-full bg-white shadow transition', checked ? 'start-[18px]' : 'start-0.5')} />
       </button>
       <span>
         <span className="block text-sm font-medium">{label}</span>

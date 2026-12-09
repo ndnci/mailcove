@@ -73,7 +73,7 @@ export function MessageView({ id, project, onDeleted, onBack }: { id: string; pr
       <div className="border-b px-4 pt-3 pb-2 divider sm:px-6">
         <div className="mb-2 flex items-center gap-1">
           <button type="button" className="btn btn-sm btn-ghost lg:hidden" onClick={onBack}>
-            <IconArrowLeft size={16} /> {t('common.back')}
+            <IconArrowLeft size={16} className="rtl:-scale-x-100" /> {t('common.back')}
           </button>
           <div className="flex-1" />
           {canWrite && (
@@ -244,7 +244,7 @@ function Source({ id }: { id: string }) {
   if (raw === null) return <PageLoader />
   return (
     <div className="relative">
-      <div className="absolute top-2 right-3">
+      <div className="absolute top-2 end-3">
         <CopyButton value={raw} label={t('common.copy')} />
       </div>
       <pre className="p-5 font-mono text-xs leading-relaxed break-all whitespace-pre-wrap">{raw}</pre>

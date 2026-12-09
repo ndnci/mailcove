@@ -199,7 +199,7 @@ function Members({ project }: { project: Project }) {
                     t(`roles.${m.role}`)
                   )}
                 </td>
-                <td className="w-12 text-right">
+                <td className="w-12 text-end">
                   {admin && (
                     <button type="button" className="btn btn-sm btn-icon btn-danger-ghost" onClick={() => remove(m.user_id)} aria-label={t('common.remove')}>
                       <IconTrash size={14} />
@@ -241,7 +241,7 @@ export function TokenTable({ tokens, onRevoke }: { tokens: Token[]; onRevoke: (t
               <td>{t(`roles.${tok.role}`)}</td>
               <td className="text-xs">{tok.last_used_at ? formatDateTime(tok.last_used_at) : t('tokens.neverUsed')}</td>
               <td className="text-xs">{tok.expires_at ? formatDateTime(tok.expires_at) : t('tokens.never')}</td>
-              <td className="text-right">
+              <td className="text-end">
                 <button type="button" className="btn btn-sm btn-danger-ghost" onClick={() => onRevoke(tok)}>
                   {t('tokens.revoke')}
                 </button>

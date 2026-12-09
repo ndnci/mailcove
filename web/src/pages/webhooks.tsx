@@ -52,7 +52,7 @@ export function WebhooksPage() {
           <ul className="space-y-2">
             {hooks.data.map((h) => (
               <li key={h.id}>
-                <button type="button" onClick={() => setSelected(h.id)} className={cx('card card-interactive w-full p-3 text-left', current?.id === h.id && 'border-brand-500 ring-2 ring-brand-500/20')}>
+                <button type="button" onClick={() => setSelected(h.id)} className={cx('card card-interactive w-full p-3 text-start', current?.id === h.id && 'border-brand-500 ring-2 ring-brand-500/20')}>
                   <div className="flex items-center gap-2">
                     <span className={cx('size-2 rounded-full', h.enabled ? 'bg-emerald-500' : 'bg-zinc-400')} />
                     <span className="flex-1 truncate font-medium">{h.name}</span>
@@ -196,7 +196,7 @@ function WebhookDetails({ project, hook, onEdit }: { project: Project; hook: Web
                       {d.response_status ?? '—'} {d.duration_ms !== null && <span className="muted">· {d.duration_ms} ms</span>}
                       {d.error && <p className="max-w-64 truncate text-red-600" title={d.error}>{d.error}</p>}
                     </td>
-                    <td className="text-right">
+                    <td className="text-end">
                       {d.status !== 'pending' && (
                         <button type="button" className="btn btn-sm btn-ghost" onClick={() => retry(d.id)}>
                           {t('webhooks.redeliver')}

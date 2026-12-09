@@ -124,8 +124,8 @@ export function QuickActionsLauncher() {
         <div className="space-y-5">
           <p className="muted">{t('quickActions.subtitle')}</p>
           <div className="relative">
-            <IconSearch size={16} className="absolute top-2.5 left-3 muted" />
-            <input className="input pl-9" value={search} onInput={(e) => setSearch(e.currentTarget.value)} placeholder={t('quickActions.search')} aria-label={t('quickActions.search')} autoFocus />
+            <IconSearch size={16} className="absolute top-2.5 start-3 muted" />
+            <input className="input ps-9" value={search} onInput={(e) => setSearch(e.currentTarget.value)} placeholder={t('quickActions.search')} aria-label={t('quickActions.search')} autoFocus />
           </div>
           {matches.length === 0 && <p className="py-6 text-center muted">{t('quickActions.noMatch')}</p>}
           {GROUPS.map((group) => {
@@ -136,7 +136,7 @@ export function QuickActionsLauncher() {
                 <h3 className="mb-2 text-[11px] font-semibold tracking-wide uppercase muted">{t(`quickActions.groups.${group}`)}</h3>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((a) => (
-                    <button key={a.id} type="button" className="card card-interactive flex items-start gap-3 p-3 text-left" onClick={() => launch(a)}>
+                    <button key={a.id} type="button" className="card card-interactive flex items-start gap-3 p-3 text-start" onClick={() => launch(a)}>
                       <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${a.color}`}>
                         <a.icon size={19} />
                       </span>
@@ -144,7 +144,7 @@ export function QuickActionsLauncher() {
                         <span className="block text-sm font-semibold">{t(`quickActions.items.${a.id}.title`)}</span>
                         <span className="line-clamp-2 text-xs muted">{t(`quickActions.items.${a.id}.description`)}</span>
                       </span>
-                      <IconChevronRight size={16} className="mt-2 shrink-0 opacity-40" />
+                      <IconChevronRight size={16} className="mt-2 shrink-0 opacity-40 rtl:-scale-x-100" />
                     </button>
                   ))}
                 </div>

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { IconChartBar } from '@tabler/icons-react'
 import { useCurrentProject } from '../lib/project'
 import { useQuery } from '../lib/query'
-import { formatBytes } from '../lib/format'
+import { formatBytes, formatNumber } from '../lib/format'
 import type { ProjectStats } from '../lib/types'
 import { PageHeader, PageLoader, Section } from '../components/ui/basic'
 import { SmtpSettings } from '../components/forms/smtp-settings'
@@ -24,9 +24,9 @@ export function OverviewPage() {
         <>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             {[
-              { label: t('overview.total'), value: s.total.toLocaleString() },
-              { label: t('overview.last24h'), value: s.last_24h.toLocaleString() },
-              { label: t('overview.unread'), value: s.unread.toLocaleString() },
+              { label: t('overview.total'), value: formatNumber(s.total) },
+              { label: t('overview.last24h'), value: formatNumber(s.last_24h) },
+              { label: t('overview.unread'), value: formatNumber(s.unread) },
               { label: t('overview.storage'), value: formatBytes(s.size_bytes) },
             ].map((tile) => (
               <div key={tile.label} className="card p-4">

@@ -5,6 +5,7 @@ import { IconBuildingWarehouse, IconClock, IconFolderPlus, IconKey, IconSend, Ic
 import { api } from '../../lib/api'
 import { useApp } from '../../lib/app'
 import { invalidate } from '../../lib/query'
+import { formatDateTime } from '../../lib/format'
 import type { Credentials, Inbox, Project, ProjectRole, Token } from '../../lib/types'
 import { CopyField, ErrorNote, Field, InfoNote, Switch } from '../ui/basic'
 import { Modal } from '../ui/modal'
@@ -88,7 +89,7 @@ export function CreateInboxModal({ open, onClose, project, temporary: initialTem
       footer={result ? <button type="button" className="btn btn-primary" onClick={close}>{t('common.done')}</button> : <Footer onClose={close} busy={busy} label={t('common.create')} form="create-inbox" />}>
       {result ? (
         <div className="space-y-4">
-          {result.inbox.expires_at && <InfoNote>{t('inboxes.expiresNote', { date: new Date(result.inbox.expires_at).toLocaleString() })}</InfoNote>}
+          {result.inbox.expires_at && <InfoNote>{t('inboxes.expiresNote', { date: formatDateTime(result.inbox.expires_at) })}</InfoNote>}
           <SmtpSettings credentials={result.credentials} />
           {result.inbox.recipient_patterns.length > 0 && <p className="hint">{t('inboxes.patternsNote', { patterns: result.inbox.recipient_patterns.join(', ') })}</p>}
         </div>

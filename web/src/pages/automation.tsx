@@ -11,7 +11,7 @@ function Snippet({ code }: { code: string }) {
   return (
     <div className="relative">
       <pre className="code scroll-thin overflow-x-auto">{code}</pre>
-      <div className="absolute top-1.5 right-1.5">
+      <div className="absolute top-1.5 end-1.5">
         <CopyButton value={code} className="text-zinc-300 hover:bg-zinc-800 hover:text-white" />
       </div>
     </div>
@@ -145,7 +145,7 @@ export function verifyMailcove(req, rawBody, secret) {
         <p className="hint mt-3">{t(`automation.hints.${tool}`)}</p>
       </Section>
       <Section title={t('automation.tipsTitle')}>
-        <ul className="list-disc space-y-1.5 pl-5 text-sm">
+        <ul className="list-disc space-y-1.5 ps-5 text-sm">
           {(['unique', 'since', 'temporary', 'header', 'tags'] as const).map((k) => (
             <li key={k}>{t(`automation.tips.${k}`)}</li>
           ))}
