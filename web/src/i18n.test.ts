@@ -49,3 +49,57 @@ describe('i18n', () => {
     expect(dynamic.filter((k) => !has(k))).toEqual([])
   })
 })
+
+type Tree = { [key: string]: string | Tree }
+
+function flatten(tree: Tree, prefix = ''): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const [key, value] of Object.entries(tree)) {
+    const path = prefix ? `${prefix}.${key}` : key
+    if (typeof value === 'string') out.set(path, value)
+    else for (const [k, v] of flatten(value, path)) out.set(k, v)
+  }
+  return out
+}
+
+const PLURAL = /_(zero|one|two|few|many|other)$/
+const vars = (s: string) => new Set([...s.matchAll(/\{\{\s*(\w+)/g)].map((m) => m[1]))
+const localeDir = join(import.meta.dirname, 'locales')
+const reference = flatten(en as Tree)
+const pluralBases = new Set([...reference.keys()].filter((k) => PLURAL.test(k)).map((k) => k.replace(PLURAL, '')))
+
+describe.each(readdirSync(localeDir).filter((f) => f !== 'en.json'))('locale %s', (file) => {
+  const code = file.replace(/\.json$/, '')
+  const messages = flatten(JSON.parse(readFileSync(join(localeDir, file), 'utf8')) as Tree)
+  const categories = new Intl.PluralRules(code).resolvedOptions().pluralCategories
+
+  it('is registered in i18n.ts', () => {
+    expect(readFileSync(join(import.meta.dirname, 'i18n.ts'), 'utf8')).toMatch(new RegExp(`^\\s*'?${code}'?: \\{ label:`, 'm'))
+  })
+
+  it('has exactly the keys of en.json, with the plural forms of the language', () => {
+    const expected = new Set<string>()
+    for (const key of reference.keys()) {
+      const base = key.replace(PLURAL, '')
+      if (pluralBases.has(base)) for (const c of categories) expected.add(`${base}_${c}`)
+      else expected.add(key)
+    }
+    expect([...expected].filter((k) => !messages.has(k))).toEqual([])
+    expect([...messages.keys()].filter((k) => !expected.has(k))).toEqual([])
+  })
+
+  it('keeps the interpolation variables and translates every message', () => {
+    const problems: string[] = []
+    for (const [key, value] of messages) {
+      if (!value.trim()) problems.push(`${key}: empty`)
+      const base = key.replace(PLURAL, '')
+      const source = pluralBases.has(base) ? new Set([...reference].filter(([k]) => k.replace(PLURAL, '') === base).flatMap(([, v]) => [...vars(v)])) : vars(reference.get(key) ?? '')
+      const used = vars(value)
+      for (const v of used) if (!source.has(v)) problems.push(`${key}: unknown {{${v}}}`)
+      // Every source variable must appear, except `count` in singular-like forms ("one message").
+      const optional = pluralBases.has(base) && !key.endsWith('_other') ? new Set(['count']) : new Set<string>()
+      for (const v of source) if (!used.has(v) && !optional.has(v)) problems.push(`${key}: missing {{${v}}}`)
+    }
+    expect(problems).toEqual([])
+  })
+})
