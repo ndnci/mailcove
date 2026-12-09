@@ -53,15 +53,23 @@ Send test mail with `cargo run -- send --to you@example.com` or run the server w
 
 ## Translations
 
-The UI uses [i18next](https://www.i18next.com). All strings live in `web/src/locales/en.json`;
-a test fails if a key used in the code is missing.
+The UI uses [i18next](https://www.i18next.com) and ships in English, Arabic, Chinese (Simplified), Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish, Ukrainian and Vietnamese. Strings live in
+`web/src/locales/<code>.json`; `en.json` is the reference and the fallback.
+
+The current translations were written with an AI assistant and have not all been reviewed by
+native speakers yet. Corrections are very welcome: edit the value in `web/src/locales/<code>.json`
+and open a pull request — no other file needs to change.
 
 To add a language:
 
-1. copy `en.json` to `web/src/locales/<code>.json` and translate the values (keep the keys,
-   placeholders like `{{count}}` and plural suffixes `_one` / `_other`);
-2. register it in `web/src/i18n.ts` (`LOCALES`);
-3. the language menu appears automatically once more than one locale exists.
+1. copy `en.json` to `web/src/locales/<code>.json` and translate the values. Keep the keys and
+   placeholders like `{{count}}`; plural keys need the suffixes your language uses
+   (`Intl.PluralRules`: e.g. `_one` / `_few` / `_many` / `_other` for Polish);
+2. register it in `web/src/i18n.ts` (`LOCALES`, with its native name and `dir`);
+3. run `pnpm --filter mailcove-web test`: it checks every key, plural form and placeholder.
+
+When you add a UI string, add it to **every** locale file (an English value is better than a
+missing key, but a translation is better still).
 
 Server error messages are not translated: the API returns stable codes (`errors.<code>` keys).
 

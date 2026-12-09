@@ -32,10 +32,15 @@ the single source of truth.
 - Server (`server/`): the API never returns translated prose. Errors carry a stable machine
   `code` (e.g. `auth.invalid_credentials`) plus an English `message` for logs/CLI; the UI
   translates the `code` through `errors.<code>` keys.
-- English (`en`) is the only shipped locale for now and the default. Adding a locale must only
-  require adding a message file and registering the locale code.
-- Every new UI string needs a message key. Never concatenate translated fragments; use
-  interpolation (`{{name}}`) and plurals (`_one` / `_other`).
+- Shipped locales: `en`, `ar`, `de`, `es`, `fr`, `hi`, `id`, `it`, `ja`, `ko`, `nl`, `pl`, `pt-BR`, `ru`, `tr`, `uk`, `vi`, `zh-CN`. English is the default and the fallback;
+  only `en.json` is bundled, the others are loaded on demand (one chunk each). Arabic is
+  right-to-left: use logical Tailwind utilities (`ms-`/`me-`/`ps-`/`pe-`/`start-`/`end-`/
+  `text-start`/`border-s`…), never `ml-`/`mr-`/`left-`/`right-`/`text-left`.
+- Every new UI string needs a message key **in every locale file**: `web/src/i18n.test.ts`
+  fails on any missing or extra key, lost `{{placeholder}}` or empty value. Never concatenate
+  translated fragments; use interpolation (`{{name}}`) and plurals. Plural suffixes follow
+  `Intl.PluralRules` for each language (`_one`/`_other` in English, `_one`/`_few`/`_many`/`_other`
+  in Russian, six forms in Arabic, `_other` only in Chinese, Japanese…).
 
 ## Architecture guard-rails (non-negotiable)
 

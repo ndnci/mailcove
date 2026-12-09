@@ -41,5 +41,6 @@ outside `INBOX` (drafts, sent copies).
 
 ## Theme and language
 
-Light, dark or system theme from the header. The interface is fully translatable; English is the
-only language shipped today — see [Contributing](../contributing/#translations) to add one.
+Light, dark or system theme from the header. The interface is available in English, Arabic, Chinese (Simplified), Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish, Ukrainian and Vietnamese. Mailcove follows the browser language and
+remembers the choice made in the language menu of the header; Arabic switches the layout to
+right-to-left. See [Contributing](../contributing/#translations) to improve or add a translation.

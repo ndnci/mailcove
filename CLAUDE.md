@@ -5,6 +5,6 @@ on this repository. Key reminders:
 
 - Everything in English (code, comments, docs, commit messages).
 - Commit progressively; **never** add `Co-Authored-By` or any attribution trailer to commits or PRs.
-- i18n via `i18next` / `react-i18next` (web); the server returns stable error codes. English is the
-  only shipped locale.
+- i18n via `i18next` / `react-i18next` (web); the server returns stable error codes. 18 UI locales ship
+  (`web/src/locales/`); every new key goes into all of them (tests enforce it).
 - Rust is built in Docker when no local toolchain is present: `make rust-check`.

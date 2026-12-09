@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The web UI is available in 18 languages: English, Arabic, Chinese (Simplified), Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish, Ukrainian and Vietnamese. It follows the browser language, a
+  language menu in the header remembers the choice, and only the active language is
+  downloaded.
+- Right-to-left layout for Arabic.
+- Numbers in the UI are formatted for the active language.
+
 ## [1.1.0] - 2026-12-09
 
 ### Added

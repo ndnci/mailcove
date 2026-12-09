@@ -43,8 +43,10 @@ pnpm --filter mailcove-docs build   # when docs changed
 
 ## Translations
 
-Copy `web/src/locales/en.json` to `<code>.json`, translate the values and register the locale in
-`web/src/i18n.ts`. See the [translation guide](https://ndnci.github.io/mailcove/contributing/#translations).
+The UI ships in 18 languages. The translations were written with an AI assistant and are not
+all reviewed by native speakers yet: fixes to `web/src/locales/<code>.json` are very welcome.
+To add a language, copy `en.json` to `<code>.json`, translate the values and register the locale
+in `web/src/i18n.ts`. See the [translation guide](https://ndnci.github.io/mailcove/contributing/#translations).
 
 ## Reporting security issues
 
