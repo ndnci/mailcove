@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'wouter-preact'
 import {
-  IconAdjustmentsHorizontal, IconBook, IconBuildingWarehouse, IconChartBar, IconChevronDown, IconDeviceDesktop, IconExternalLink, IconGitCompare,
+  IconAdjustmentsHorizontal, IconBook, IconCheck, IconBuildingWarehouse, IconChartBar, IconChevronDown, IconDeviceDesktop, IconExternalLink, IconGitCompare,
   IconHistory, IconInbox, IconLanguage, IconLayoutSidebar, IconLogout, IconMenu2, IconMoon, IconRobot, IconSettings, IconSun, IconUser, IconUsers,
   IconWebhook, IconFolders,
 } from '@tabler/icons-react'
 import { useApp, useLiveEvents, type LiveEvent } from '../../lib/app'
 import { useCurrentProject, projectPath } from '../../lib/project'
 import { api } from '../../lib/api'
-import { LOCALES, setLocale, type Locale } from '../../i18n'
+import { currentLocale, LOCALES, setLocale, type Locale } from '../../i18n'
 import type { MessageSummary } from '../../lib/types'
 import { Avatar, cx, Wordmark } from '../ui/basic'
 import { Menu, MenuDivider, MenuItem, MenuLabel } from '../ui/menu'
@@ -50,9 +50,9 @@ export function Shell({ children }: { children: ReactNode }) {
           <>
             <aside
               className={cx(
-                'scroll-thin z-30 w-60 shrink-0 overflow-y-auto border-r bg-zinc-50/80 divider dark:bg-zinc-900/40',
-                'max-lg:fixed max-lg:inset-y-14 max-lg:left-0 max-lg:bg-white max-lg:shadow-xl max-lg:transition-transform max-lg:dark:bg-zinc-900',
-                navOpen ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-full',
+                'scroll-thin z-30 w-60 shrink-0 overflow-y-auto border-e bg-zinc-50/80 divider dark:bg-zinc-900/40',
+                'max-lg:fixed max-lg:inset-y-14 max-lg:start-0 max-lg:bg-white max-lg:shadow-xl max-lg:transition-transform max-lg:dark:bg-zinc-900',
+                navOpen ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-full max-lg:rtl:translate-x-full',
               )}
             >
               <Sidebar />
@@ -79,7 +79,7 @@ function Header({ connected, onToggleNav }: { connected: boolean; onToggleNav: (
           <IconMenu2 size={18} />
         </button>
       )}
-      <Link href={projectPath(project)} className="mr-1 shrink-0" aria-label="Mailcove">
+      <Link href={projectPath(project)} className="me-1 shrink-0" aria-label="Mailcove">
         <Wordmark />
       </Link>
       <ProjectSwitcher />
@@ -92,6 +92,7 @@ function Header({ connected, onToggleNav }: { connected: boolean; onToggleNav: (
         role="status"
         aria-label={connected ? t('live.connected') : t('live.disconnected')}
       />
+      <LanguageMenu />
       <ThemeMenu />
       <a href={system.ui.docs_url} target="_blank" rel="noreferrer" className="btn btn-icon btn-ghost max-sm:hidden" title={t('nav.documentation')} aria-label={t('nav.documentation')}>
         <IconBook size={18} />
@@ -159,6 +160,26 @@ function ProjectSwitcher() {
   )
 }
 
+function LanguageMenu() {
+  const { t } = useTranslation()
+  const active = currentLocale()
+  return (
+    <Menu label={t('nav.language')} trigger={<span className="btn btn-icon btn-ghost" title={t('nav.language')}><IconLanguage size={18} /></span>}>
+      <MenuLabel>{t('nav.language')}</MenuLabel>
+      <div className="scroll-thin max-h-80 overflow-y-auto">
+        {(Object.entries(LOCALES) as [Locale, (typeof LOCALES)[Locale]][]).map(([code, l]) => (
+          <MenuItem key={code} onClick={() => void setLocale(code)}>
+            <span className="flex-1" lang={code} dir={l.dir}>
+              {l.label}
+            </span>
+            {active === code && <IconCheck size={14} className="text-brand-600 dark:text-brand-300" />}
+          </MenuItem>
+        ))}
+      </div>
+    </Menu>
+  )
+}
+
 function ThemeMenu() {
   const { theme, setTheme } = useApp()
   const { t } = useTranslation()
@@ -180,7 +201,7 @@ function ThemeMenu() {
 
 function UserMenu() {
   const { me, system } = useApp()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   if (!me) return null
   const logout = async () => {
     await api('/auth/logout', { method: 'POST' }).catch(() => undefined)
@@ -203,12 +224,6 @@ function UserMenu() {
         <span className="flex-1">{t('nav.documentation')}</span>
         <IconExternalLink size={12} />
       </MenuItem>
-      {Object.keys(LOCALES).length > 1 &&
-        (Object.entries(LOCALES) as [Locale, (typeof LOCALES)[Locale]][]).map(([code, l]) => (
-          <MenuItem key={code} icon={<IconLanguage size={16} />} onClick={() => setLocale(code)}>
-            {l.label} {i18n.language === code && '✓'}
-          </MenuItem>
-        ))}
       <MenuLabel>{t('nav.version', { version: system.version })}</MenuLabel>
       {me.kind === 'session' && (
         <>
