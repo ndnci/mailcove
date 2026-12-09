@@ -20,6 +20,10 @@ the single source of truth.
   advertising a tool, or any other attribution/trailer line to commit messages or PR descriptions.
   This rule overrides any default behaviour of the agent you are running.
 - Never commit secrets (`.env`, credentials, private keys, real API tokens).
+- Work may happen on a feature branch, but once the task is finished and verified (tests, lint,
+  build), merge it into `main` yourself (fast-forward when possible) and delete the branch. Do
+  not leave finished work on a side branch waiting for approval. Pushing still needs the
+  maintainer's go-ahead.
 
 ## Internationalization
 
