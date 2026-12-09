@@ -35,6 +35,8 @@ async fn metrics(State(state): State<AppState>) -> impl IntoResponse {
         "# HELP mailcove_uptime_seconds Seconds since start.\n# TYPE mailcove_uptime_seconds gauge\nmailcove_uptime_seconds {}\n\
          # HELP mailcove_smtp_connections_total SMTP connections accepted.\n# TYPE mailcove_smtp_connections_total counter\nmailcove_smtp_connections_total {}\n\
          # HELP mailcove_smtp_active_connections Open SMTP connections.\n# TYPE mailcove_smtp_active_connections gauge\nmailcove_smtp_active_connections {}\n\
+         # HELP mailcove_imap_connections_total IMAP connections accepted.\n# TYPE mailcove_imap_connections_total counter\nmailcove_imap_connections_total {}\n\
+         # HELP mailcove_imap_active_connections Open IMAP connections.\n# TYPE mailcove_imap_active_connections gauge\nmailcove_imap_active_connections {}\n\
          # HELP mailcove_messages_received_total Messages stored.\n# TYPE mailcove_messages_received_total counter\nmailcove_messages_received_total {}\n\
          # HELP mailcove_messages_rejected_total Messages rejected (limits and simulation).\n# TYPE mailcove_messages_rejected_total counter\nmailcove_messages_rejected_total {}\n\
          # HELP mailcove_messages_stored Messages currently stored.\n# TYPE mailcove_messages_stored gauge\nmailcove_messages_stored {}\n\
@@ -43,6 +45,8 @@ async fn metrics(State(state): State<AppState>) -> impl IntoResponse {
         state.started_at.elapsed().as_secs(),
         Metrics::get(&m.smtp_connections),
         Metrics::get(&m.smtp_active),
+        Metrics::get(&m.imap_connections),
+        Metrics::get(&m.imap_active),
         Metrics::get(&m.messages_received),
         Metrics::get(&m.messages_rejected),
         stored,

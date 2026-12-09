@@ -65,6 +65,8 @@ impl AppState {
 pub struct Metrics {
     pub smtp_connections: AtomicU64,
     pub smtp_active: AtomicU64,
+    pub imap_connections: AtomicU64,
+    pub imap_active: AtomicU64,
     pub messages_received: AtomicU64,
     pub messages_rejected: AtomicU64,
     pub webhook_success: AtomicU64,

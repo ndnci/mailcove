@@ -17,19 +17,27 @@ use crate::smtp::client::{self, Outgoing};
 use crate::state::AppState;
 
 async fn boot(mode: Mode) -> (AppState, SocketAddr, Router) {
+    let (state, smtp, _, router) = boot_with_imap(mode).await;
+    (state, smtp, router)
+}
+
+/// Same as `boot`, with the IMAP listener on; returns `(state, smtp, imap, router)`.
+pub(crate) async fn boot_with_imap(mode: Mode) -> (AppState, SocketAddr, SocketAddr, Router) {
     let mut config = Config { mode, ..Default::default() };
     config.smtp.listen = "127.0.0.1:0".into();
+    config.imap.listen = Some("127.0.0.1:0".into());
     config.http.listen = "127.0.0.1:8025".into();
     let db = crate::db::test_pool().await;
     crate::store::projects::ensure_default(&db).await.unwrap();
     let state = AppState::new(config, db, None).unwrap();
     let smtp = crate::smtp::start(state.clone()).await.unwrap();
+    let imap = crate::imap::start(state.clone()).await.unwrap().expect("IMAP is enabled");
     crate::webhooks::spawn(state.clone());
     let router = crate::api::router(state.clone());
-    (state, smtp, router)
+    (state, smtp, imap, router)
 }
 
-async fn call(router: &Router, req: Request<Body>) -> (StatusCode, Value, axum::http::HeaderMap) {
+pub(crate) async fn call(router: &Router, req: Request<Body>) -> (StatusCode, Value, axum::http::HeaderMap) {
     let res = router.clone().oneshot(req).await.unwrap();
     let status = res.status();
     let headers = res.headers().clone();
@@ -37,11 +45,11 @@ async fn call(router: &Router, req: Request<Body>) -> (StatusCode, Value, axum::
     (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null), headers)
 }
 
-fn get(uri: &str) -> Request<Body> {
+pub(crate) fn get(uri: &str) -> Request<Body> {
     Request::get(uri).body(Body::empty()).unwrap()
 }
 
-fn json_req(method: &str, uri: &str, body: Value, cookie: Option<&str>, csrf: bool) -> Request<Body> {
+pub(crate) fn json_req(method: &str, uri: &str, body: Value, cookie: Option<&str>, csrf: bool) -> Request<Body> {
     let mut b = Request::builder().method(method).uri(uri).header(header::CONTENT_TYPE, "application/json");
     if let Some(c) = cookie {
         b = b.header(header::COOKIE, c);

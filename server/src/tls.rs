@@ -1,4 +1,4 @@
-//! TLS configuration for STARTTLS and implicit TLS (SMTPS).
+//! TLS configuration shared by the SMTP and IMAP listeners (STARTTLS and implicit TLS).
 
 use std::sync::Arc;
 
@@ -19,7 +19,7 @@ pub fn server_config(cfg: &SmtpConfig) -> anyhow::Result<Arc<ServerConfig>> {
             (certs, key)
         }
         _ => {
-            tracing::info!(hostname = %cfg.hostname, "using a self-signed certificate for SMTP TLS");
+            tracing::info!(hostname = %cfg.hostname, "using a self-signed certificate for TLS");
             let generated = rcgen::generate_simple_self_signed(vec![cfg.hostname.clone(), "localhost".into()])?;
             let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(generated.key_pair.serialize_der()));
             (vec![generated.cert.der().clone()], key)

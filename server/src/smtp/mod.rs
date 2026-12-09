@@ -3,7 +3,6 @@
 
 pub mod client;
 mod session;
-mod tls;
 
 use std::sync::Arc;
 
@@ -12,6 +11,7 @@ use tokio::sync::Semaphore;
 use tokio_rustls::TlsAcceptor;
 
 use crate::state::AppState;
+use crate::tls;
 
 pub use session::Stream;
 

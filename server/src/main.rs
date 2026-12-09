@@ -11,12 +11,14 @@ mod db;
 mod demo;
 mod error;
 mod events;
+mod imap;
 mod ingest;
 mod mail;
 mod retention;
 mod smtp;
 mod state;
 mod store;
+mod tls;
 mod ui;
 mod util;
 mod webhooks;
@@ -90,6 +92,7 @@ async fn serve(overrides: &config::CliOverrides) -> anyhow::Result<()> {
 
     let state = AppState::new(config, db, oidc)?;
     smtp::start(state.clone()).await?;
+    imap::start(state.clone()).await?;
     webhooks::spawn(state.clone());
     retention::spawn(state.clone());
     if state.config.demo {

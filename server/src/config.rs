@@ -25,6 +25,7 @@ pub struct Config {
     pub database: String,
     pub http: HttpConfig,
     pub smtp: SmtpConfig,
+    pub imap: ImapConfig,
     pub auth: AuthConfig,
     pub oidc: OidcConfig,
     pub retention: RetentionConfig,
@@ -67,6 +68,18 @@ pub struct SmtpConfig {
     /// Allow AUTH over a non-TLS connection. Defaults to `true` (dev tool), set to `false` on
     /// internet-facing servers.
     pub allow_insecure_auth: bool,
+}
+
+/// IMAP access to the inboxes, for applications that read mail. Off unless `listen` is set.
+/// TLS, the certificate and `allow_insecure_auth` come from the `[smtp]` section.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ImapConfig {
+    /// Listen address (e.g. `0.0.0.0:1143`). IMAP is disabled when unset.
+    pub listen: Option<String>,
+    /// Optional implicit-TLS listener (IMAPS, usually port 993). Needs `smtp.tls = true`.
+    pub tls_listen: Option<String>,
+    pub max_connections: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -154,6 +167,7 @@ impl Default for Config {
             database: "mailcove.db".into(),
             http: HttpConfig::default(),
             smtp: SmtpConfig::default(),
+            imap: ImapConfig::default(),
             auth: AuthConfig::default(),
             oidc: OidcConfig::default(),
             retention: RetentionConfig::default(),
@@ -186,6 +200,12 @@ impl Default for SmtpConfig {
             tls_key: None,
             allow_insecure_auth: true,
         }
+    }
+}
+
+impl Default for ImapConfig {
+    fn default() -> Self {
+        Self { listen: None, tls_listen: None, max_connections: 256 }
     }
 }
 
@@ -245,6 +265,9 @@ pub struct CliOverrides {
     /// SMTP listen address.
     #[arg(long, global = true)]
     pub smtp: Option<String>,
+    /// IMAP listen address (IMAP is off without it).
+    #[arg(long, global = true)]
+    pub imap: Option<String>,
     /// Seed demo data.
     #[arg(long, global = true)]
     pub demo: bool,
@@ -270,6 +293,9 @@ impl Config {
         }
         if let Some(smtp) = &cli.smtp {
             config.smtp.listen = smtp.clone();
+        }
+        if let Some(imap) = &cli.imap {
+            config.imap.listen = Some(imap.clone());
         }
         if cli.demo {
             config.demo = true;
