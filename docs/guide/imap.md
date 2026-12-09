@@ -49,6 +49,13 @@ For tests, create a [temporary inbox](./projects#temporary-inboxes) with credent
 and use them for both SMTP and IMAP. With `smtp.allow_insecure_auth = false`, signing in needs
 TLS.
 
+::: warning Credentials now read mail too
+Without IMAP, the SMTP credentials of an inbox only let an application hand mail to Mailcove.
+With IMAP on, the same credentials can **read, flag and delete** the mail of that inbox. On a
+shared server, give each application its own inbox and treat these credentials like any other
+secret.
+:::
+
 ::: info Mail lands in the inbox that sent it
 Mailcove files a message under the inbox whose SMTP credentials sent it (or the one picked by
 `X-Mailcove-Inbox` or a recipient pattern), not under each recipient. A test that sends with an

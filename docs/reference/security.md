@@ -29,6 +29,8 @@ personal data from test fixtures. Treat a staging instance like any internal too
 - `mode = "staging"`, HTTPS public URL behind a reverse proxy, `trust_proxy = true`.
 - `smtp.allow_insecure_auth = false` with a real certificate if SMTP crosses untrusted networks.
 - `webhooks.allow_private_networks = false`.
+- Leave IMAP off unless you need it: once enabled, the SMTP credentials of an inbox also let
+  their holder read and delete the mail of that inbox.
 - Short retention; temporary inboxes for CI.
 - Restrict `/metrics` at the proxy if it is internet-facing.
 - Prefer project tokens with the *viewer* or *member* role for CI.
