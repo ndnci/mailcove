@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
 ### Added
 
 - The web UI is available in 18 languages: English, Arabic, Chinese (Simplified), Dutch, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spanish, Turkish, Ukrainian and Vietnamese. It follows the browser language, a
@@ -59,6 +61,7 @@ All notable changes to this project are documented here. The format follows
   `FROM scratch`), compose files for local and staging use, Coolify template, release binaries.
 - Documentation site.
 
-[Unreleased]: https://github.com/ndnci/mailcove/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ndnci/mailcove/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ndnci/mailcove/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ndnci/mailcove/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/ndnci/mailcove/releases/tag/v1.0.0
