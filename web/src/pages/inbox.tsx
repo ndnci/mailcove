@@ -201,9 +201,9 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
           )}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-2 border-b px-3 py-1.5 text-xs muted divider">
-        <span>{page.data ? t('inbox.count', { count: page.data.total, unread: page.data.unread }) : ' '}</span>
-        <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b px-3 py-1.5 text-xs muted divider">
+        <span className="whitespace-nowrap">{page.data ? t('inbox.count', { count: page.data.total, unread: page.data.unread }) : ' '}</span>
+        <div className="ms-auto flex shrink-0 items-center gap-1">
           {advanced && selected.size > 0 && (
             <>
               {selected.size === 2 && (

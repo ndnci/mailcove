@@ -169,8 +169,11 @@ function LanguageMenu() {
       <div className="scroll-thin max-h-80 overflow-y-auto">
         {(Object.entries(LOCALES) as [Locale, (typeof LOCALES)[Locale]][]).map(([code, l]) => (
           <MenuItem key={code} onClick={() => void setLocale(code)}>
-            <span className="flex-1" lang={code} dir={l.dir}>
-              {l.label}
+            {/* <bdi> isolates each name's own direction while the row keeps the page's alignment. */}
+            <span className="flex-1 text-start">
+              <bdi lang={code} dir={l.dir}>
+                {l.label}
+              </bdi>
             </span>
             {active === code && <IconCheck size={14} className="text-brand-600 dark:text-brand-300" />}
           </MenuItem>
