@@ -26,6 +26,8 @@ simplicity and adds what teams and pipelines need:
 - <Icon name="robot" /> **Automation first**: wait for emails with a single HTTP call, links and
   one-time codes extracted for you, assertions, a CLI, and signed webhooks that can batch
   "N emails arrived" notifications.
+- <Icon name="inbox" /> **IMAP for applications that read mail**: an opt-in [IMAP server](./imap)
+  over the captured inboxes, to test help desks, mail clients and AI agents.
 - <Icon name="simulate" /> **Failure simulation**: latency, SMTP error codes, disconnects, quotas.
 - <Icon name="diff" /> **Email comparison**: diff two messages (fields, headers, text, HTML, links).
 - <Icon name="feather" /> **Light**: one static Rust binary with the UI embedded, SQLite storage,

@@ -25,7 +25,9 @@ Adds a sidebar and the **Quick actions** launcher (<kbd>Ctrl</kbd>/<kbd>⌘</kbd
 | Settings | name, slug, color, retention, members, project tokens, import and export |
 | Projects / Users / Audit log | instance administration |
 
-In advanced mode, message rows also get checkboxes to compare or delete several messages.
+In advanced mode, message rows also get checkboxes to compare or delete several messages, and
+a folder selector appears next to the filters when an [IMAP](./imap) client stored messages
+outside `INBOX` (drafts, sent copies).
 
 ## Keyboard shortcuts
 

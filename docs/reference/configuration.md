@@ -8,7 +8,7 @@ Configuration is read in this order, each source overriding the previous one:
   A commented example: [`mailcove.example.toml`](https://github.com/ndnci/mailcove/blob/main/mailcove.example.toml).
 - **Environment**: `MAILCOVE_<KEY>` for top-level keys, `MAILCOVE_<SECTION>__<KEY>` (double
   underscore) for nested ones, e.g. `MAILCOVE_SMTP__LISTEN`. Lists use `[a,b]`.
-- **Flags**: `--mode`, `--database`, `--http`, `--smtp`, `--demo`, `--config`.
+- **Flags**: `--mode`, `--database`, `--http`, `--smtp`, `--imap`, `--demo`, `--config`.
 
 Print the effective configuration (secrets redacted) with `mailcove config`.
 
@@ -42,7 +42,18 @@ Print the effective configuration (secrets redacted) with `mailcove config`.
 | `require_auth` | by mode | force or relax SMTP authentication |
 | `tls` | `false` | offer STARTTLS |
 | `tls_cert`, `tls_key` | — | PEM files; self-signed when absent |
-| `allow_insecure_auth` | `true` | accept `AUTH` before STARTTLS |
+| `allow_insecure_auth` | `true` | accept `AUTH` (and IMAP sign-in) before STARTTLS |
+
+## `[imap]`
+
+[IMAP access](../guide/imap) to the inboxes, for applications that read mail. Off unless `listen`
+is set. TLS (`tls`, `tls_cert`, `tls_key`) and `allow_insecure_auth` come from `[smtp]`.
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `listen` | — | IMAP address, e.g. `0.0.0.0:1143`; IMAP is disabled when unset |
+| `tls_listen` | — | implicit TLS (IMAPS) address, requires `smtp.tls` |
+| `max_connections` | `256` | concurrent sessions |
 
 ## `[auth]`
 
@@ -100,4 +111,4 @@ Print the effective configuration (secrets redacted) with `mailcove config`.
 | --- | --- |
 | `GET /healthz` | liveness |
 | `GET /readyz` | readiness (database reachable) |
-| `GET /metrics` | Prometheus metrics: SMTP connections, received/rejected/stored messages, webhook results, uptime |
+| `GET /metrics` | Prometheus metrics: SMTP and IMAP connections, received/rejected/stored messages, webhook results, uptime |

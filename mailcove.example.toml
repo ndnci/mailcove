@@ -28,6 +28,13 @@ tls = false                    # STARTTLS (self-signed unless a certificate is g
 # tls_key = "/certs/privkey.pem"
 allow_insecure_auth = true
 
+# IMAP access to the inboxes, for applications that read mail. Off unless `listen` is set.
+# TLS and `allow_insecure_auth` come from [smtp].
+[imap]
+# listen = "0.0.0.0:1143"
+# tls_listen = "0.0.0.0:1993"  # implicit TLS (IMAPS), needs smtp.tls = true
+max_connections = 256
+
 [auth]
 # enabled = true               # default: false in local mode, true in staging mode
 session_ttl_hours = 168

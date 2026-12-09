@@ -52,6 +52,9 @@ messages.
 - **Built for automated tests** — `wait` for emails with one HTTP call (no polling), links and
   one-time codes extracted for you, `assert` endpoint failing with `417`, a CLI
   (`mailcove wait --to … --field link`), Playwright and GitHub Actions recipes.
+- **IMAP for apps that read mail** — opt-in IMAP server over the captured inboxes (search,
+  read, flags, drafts, `IDLE`) to test help desks, mail clients and AI agents. Nothing is ever
+  sent onwards.
 - **Webhooks** — every matching email pushed to your URL with all its details and attachments,
   one by one or in batches ("notify me when 3 emails arrived"), HMAC-signed, with retries.
 - **Failure simulation** — latency, SMTP error codes, dropped connections, quotas, size limits,
@@ -89,8 +92,8 @@ Screenshots follow your GitHub theme (light or dark). Click one to open it full 
 
 | Image | Contents |
 | --- | --- |
-| `ghcr.io/ndnci/mailcove` | SMTP + API + web UI |
-| `ghcr.io/ndnci/mailcove-headless` | SMTP + API (CI service containers) |
+| `ghcr.io/ndnci/mailcove` | SMTP + API + web UI (+ IMAP when enabled) |
+| `ghcr.io/ndnci/mailcove-headless` | SMTP + API (+ IMAP when enabled), for CI service containers |
 
 `linux/amd64` and `linux/arm64`; tags `latest`, `X`, `X.Y`, `X.Y.Z`, `edge`. Binaries for Linux,
 macOS and Windows are attached to each [release](https://github.com/ndnci/mailcove/releases).

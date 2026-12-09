@@ -70,7 +70,8 @@ Base path: `/api/v1`. JSON in and out, UTF-8, timestamps in RFC 3339 (UTC).
 | --- | --- | --- | --- |
 | GET | `/projects/{project}/messages` | viewer | list (filters below) → `{items, total, unread, next_cursor}` |
 | DELETE | `/projects/{project}/messages` | member | delete matching messages (all when no filter) → `{deleted}` |
-| POST | `/projects/{project}/messages/read` | member | mark all as read (`?inbox=`) |
+| POST | `/projects/{project}/messages/read` | member | mark all as read (`?inbox=`, `?folder=`) |
+| GET | `/projects/{project}/folders` | viewer | [IMAP folders](../guide/imap#folders) holding messages (`?inbox=`) → `[{name, message_count, unread_count}]` |
 | GET | `/messages/{id}` | viewer | full message: headers, text, html, attachments, links, codes |
 | PATCH | `/messages/{id}` | member | `{is_read?, is_starred?, tags?}` |
 | DELETE | `/messages/{id}` | member | delete |

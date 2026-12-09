@@ -1,7 +1,7 @@
 # CLI
 
 ```text
-mailcove [--config FILE] [--mode local|staging] [--database PATH] [--http ADDR] [--smtp ADDR] [--demo] [COMMAND]
+mailcove [--config FILE] [--mode local|staging] [--database PATH] [--http ADDR] [--smtp ADDR] [--imap ADDR] [--demo] [COMMAND]
 ```
 
 | Command | Description |

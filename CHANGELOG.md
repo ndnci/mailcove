@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Opt-in IMAP server (`imap.listen`, `--imap`) to test applications that read mail: sign in
+  with an inbox SMTP credentials, `INBOX` is the captured mail, `Drafts`, `Sent` and
+  client-created folders hold what clients store. STARTTLS and implicit TLS, `SEARCH`, `FETCH`,
+  `STORE`, `EXPUNGE`, `APPEND`, `COPY`, `MOVE`, `IDLE`, `UIDPLUS`, `SPECIAL-USE`.
+- `folder` parameter on the message endpoints and `GET /projects/{project}/folders`; messages
+  expose `folder` and `uid`.
+- Folder selector in the advanced mode of the UI, shown when a folder other than `INBOX`
+  holds messages.
+- `mailcove_imap_connections_total` and `mailcove_imap_active_connections` metrics.
+
+### Changed
+
+- Message lists, counters, bulk deletion and "mark all as read" apply to `INBOX` unless a
+  folder is given. Nothing changes for instances that do not use IMAP.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

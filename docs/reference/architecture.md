@@ -17,13 +17,15 @@ one ~10 MB image, and lets a test read an email with one HTTP call.
                 │                                                   ├─► wait / assert waiters │
   HTTP :8025 ──►│ axum router ─► auth (cookie | bearer) ─► authz ─► ├─► webhook batcher ─► worker ─► your URL
                 │   /api/v1/*  REST          /healthz /metrics      │                         │
-                │   /*         embedded UI (rust-embed)             └─ retention sweeper      │
+                │   /*         embedded UI (rust-embed)             ├─ retention sweeper      │
+  IMAP :1143 ──►│ imap::session ─► store (folders, UIDs, flags) ◄───┘  (opt-in, reads inboxes)│
                 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 | Module (`server/src`) | Responsibility |
 | --- | --- |
 | `smtp/` | receive-only ESMTP server (state machine on Tokio), STARTTLS/SMTPS (rustls), AUTH, fault simulation |
+| `imap/` | opt-in IMAP4rev1 server for applications that read mail: one inbox per account, folders, `FETCH`/`SEARCH`/`STORE`/`APPEND`, `IDLE` fed by the event hub |
 | `ingest.rs` | routing to project/inbox, storage, retention cap, event publication |
 | `mail/` | MIME parsing (`mail-parser`), link and OTP extraction, search language, diff, mbox |
 | `store/` | SQL access per aggregate (projects, inboxes, messages, users, tokens, shares, webhooks, audit) |
@@ -44,6 +46,7 @@ binary at build time.
 | **Rust + Tokio** | memory safety for a network service parsing untrusted input; tiny static binaries; no GC pauses | perf ++, size ++, DX: longer compile times |
 | **axum + tower-http** | thin, composable, Tokio-native; compression, timeouts, headers as layers | maintainability ++ |
 | **Hand-written SMTP server** | receive-only SMTP is a small state machine; existing crates are unmaintained or relay-oriented; full control over simulation and limits | size ++, a few hundred lines to maintain, covered by end-to-end tests |
+| **Hand-written IMAP server** | only the subset test suites and libraries use; no IMAP server crate fits an embedded, SQLite-backed store; reuses the TLS stack and the MIME parser | no new dependency in the binary; checked against `async-imap` in the test suite |
 | **`mail-parser`** | robust, zero-dependency RFC 5322/MIME parser (used by Stalwart) | correctness ++ |
 | **rustls (ring)** | no OpenSSL, static linking, modern TLS only | size ++, ops ++ |
 | **SQLite via sqlx** | embedded, one file, WAL, FTS5 full-text search; async pool; `:memory:` for CI | ops ++, no extra service |
@@ -65,6 +68,7 @@ users ─┬─< sessions
        └─< api_tokens (user)  │
 projects ─┬───────────────────┘
           ├─< inboxes ─< messages ─< share_links
+          │      └─< imap_folders (uid_validity, uid_next); messages carry folder + uid + IMAP flags
           │      (smtp credentials, recipient patterns, simulation, expires_at)
           ├─< webhooks ─< webhook_deliveries
           └─< api_tokens (project)

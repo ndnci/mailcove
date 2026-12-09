@@ -18,6 +18,7 @@ personal data from test fixtures. Treat a staging instance like any internal too
 | Share links | 192-bit random, hashed at rest, expiring, revocable |
 | Authorization | enforced server-side on every handler; invisible projects answer 404 |
 | SMTP | optional STARTTLS/SMTPS, refuse plaintext AUTH with `allow_insecure_auth = false`, connection/size/recipient limits, disconnect after 3 failed AUTH |
+| IMAP | off by default; an account is one inbox, opened with its SMTP credentials; same TLS and `allow_insecure_auth` rules as SMTP; disconnect after 3 failed sign-ins; literal size capped by `smtp.max_message_size` |
 | Webhooks | HMAC-SHA256 signatures with timestamp; SSRF guard for private networks; no redirects |
 | OIDC | authorization code + PKCE + state + nonce; ID token signature and claims validated; email linking only when verified |
 | Audit | security events with actor and IP, 90 days |

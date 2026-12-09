@@ -54,7 +54,7 @@ ENV MAILCOVE_DATABASE=/data/mailcove.db \
     MAILCOVE_HTTP__LISTEN=0.0.0.0:8025 \
     MAILCOVE_SMTP__LISTEN=0.0.0.0:1025
 USER 65532:65532
-EXPOSE 1025 8025
+EXPOSE 1025 1143 8025
 VOLUME ["/data"]
 HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 CMD ["/mailcove", "healthcheck"]
 ENTRYPOINT ["/mailcove"]

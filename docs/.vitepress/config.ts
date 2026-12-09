@@ -50,6 +50,7 @@ export default defineConfig({
         text: 'Guides',
         items: [
           { text: 'Sending mail to Mailcove', link: '/guide/smtp' },
+          { text: 'Reading mail over IMAP', link: '/guide/imap' },
           { text: 'Projects and inboxes', link: '/guide/projects' },
           { text: 'Search', link: '/guide/search' },
           { text: 'Viewing messages', link: '/guide/messages' },

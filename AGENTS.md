@@ -36,7 +36,7 @@ the single source of truth.
 ## Architecture guard-rails (non-negotiable)
 
 1. Mailcove **never relays mail** to real recipients. There is no outbound SMTP code path.
-2. One binary, one process: SMTP, HTTP API, SSE, webhooks, retention and the embedded UI.
+2. One binary, one process: SMTP, IMAP, HTTP API, SSE, webhooks, retention and the embedded UI.
 3. SQLite is the only store (file or `:memory:`). Schema changes always go through a new
    migration in `server/migrations/` — never edit a released migration.
 4. Every query touching messages is scoped by project; authorization is checked in the
@@ -48,6 +48,10 @@ the single source of truth.
 7. Keep the product light: justify every new dependency (bundle size for `web/`, compile time
    and binary size for `server/`).
 8. No non-functional UI controls and no `TODO` placeholders for critical behaviour.
+9. Mailcove is a capture tool, not a mail server. IMAP is opt-in and only reads and files what
+   inboxes hold. `INBOX` is the captured mail and the only folder treated as received mail:
+   anything outside it fires no webhook, wakes no waiter and stays out of the default lists.
+   The UI never composes or sends email.
 
 ## Workflow
 
