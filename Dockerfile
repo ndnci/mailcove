@@ -35,14 +35,18 @@ COPY --from=web /src/web/dist web/dist
 RUN mkdir -p /out/data && chown 65532:65532 /out/data
 
 FROM rust AS build-full
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
+ARG TARGETPLATFORM
+# One registry cache per build: parallel builds unpacking the same crates would collide.
+RUN --mount=type=cache,target=/usr/local/cargo/registry,id=cargo-registry-full-${TARGETPLATFORM} \
     --mount=type=cache,target=/src/target,id=target-full-${TARGETPLATFORM} \
     xx-cargo build --release --locked \
     && xx-verify --static target/$(xx-cargo --print-target-triple)/release/mailcove \
     && cp target/$(xx-cargo --print-target-triple)/release/mailcove /out/mailcove
 
 FROM rust AS build-headless
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
+ARG TARGETPLATFORM
+# One registry cache per build: parallel builds unpacking the same crates would collide.
+RUN --mount=type=cache,target=/usr/local/cargo/registry,id=cargo-registry-headless-${TARGETPLATFORM} \
     --mount=type=cache,target=/src/target,id=target-headless-${TARGETPLATFORM} \
     xx-cargo build --release --locked --no-default-features \
     && xx-verify --static target/$(xx-cargo --print-target-triple)/release/mailcove \
