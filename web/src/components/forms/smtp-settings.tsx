@@ -44,6 +44,11 @@ export function SmtpSettings({ credentials, showEnv = true }: { credentials?: Cr
       </div>
       {system.smtp.tls_port && <p className="hint">{t('smtp.tlsPort', { port: system.smtp.tls_port })}</p>}
       {!credentials && <p className="hint">{system.smtp.require_auth ? t('smtp.authRequired') : t('smtp.authOptional')}</p>}
+      {system.imap.port && (
+        <p className="hint">
+          {credentials ? t('smtp.imapCredentials', { port: system.imap.port }) : system.auth.enabled ? t('smtp.imapNeedsCredentials', { port: system.imap.port }) : t('smtp.imapLocal', { port: system.imap.port })}
+        </p>
+      )}
       {credentials && <InfoNote tone="amber">{t('smtp.passwordOnce')}</InfoNote>}
       {showEnv && (
         <div className="relative">

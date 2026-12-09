@@ -62,6 +62,8 @@ async fn info(State(state): State<AppState>) -> ApiResult<Json<serde_json::Value
     let needs_setup = c.auth_enabled() && crate::store::users::count(&state.db).await? == 0;
     let smtp_port = c.smtp.listen.rsplit(':').next().and_then(|p| p.parse::<u16>().ok());
     let smtps_port = c.smtp.tls_listen.as_deref().and_then(|l| l.rsplit(':').next()).and_then(|p| p.parse::<u16>().ok());
+    let port_of = |listen: &Option<String>| listen.as_deref().and_then(|l| l.rsplit(':').next()).and_then(|p| p.parse::<u16>().ok());
+    let imap_port = port_of(&c.imap.listen);
     Ok(Json(json!({
         "name": "Mailcove",
         "version": env!("CARGO_PKG_VERSION"),
@@ -79,6 +81,12 @@ async fn info(State(state): State<AppState>) -> ApiResult<Json<serde_json::Value
             "starttls": c.smtp.tls,
             "require_auth": c.smtp_require_auth(),
             "max_message_size": c.smtp.max_message_size,
+        },
+        "imap": {
+            "enabled": imap_port.is_some(),
+            "port": imap_port,
+            "tls_port": if c.smtp.tls { port_of(&c.imap.tls_listen) } else { None },
+            "starttls": imap_port.is_some() && c.smtp.tls,
         },
         "ui": { "default_mode": c.ui.default_mode, "docs_url": c.ui.docs_url },
         "public_url": state.public_url,

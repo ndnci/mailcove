@@ -10,7 +10,7 @@ import { hasRole, useApp } from '../lib/app'
 import { useCurrentProject, projectPath } from '../lib/project'
 import { invalidate, useQuery } from '../lib/query'
 import { displayName, formatShortDate } from '../lib/format'
-import type { Inbox, MessagePage, MessageSummary, Project } from '../lib/types'
+import type { Folder, Inbox, MessagePage, MessageSummary, Project } from '../lib/types'
 import { Avatar, cx, EmptyState, PageLoader } from '../components/ui/basic'
 import { Menu } from '../components/ui/menu'
 import { useFeedback } from '../components/ui/feedback'
@@ -44,6 +44,7 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
   const [search, setSearch] = useState('')
   const [flags, setFlags] = useState<Set<Flag>>(new Set())
   const [inbox, setInbox] = useState('')
+  const [chosenFolder, setChosenFolder] = useState('')
   const [limit, setLimit] = useState(50)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [sendTest, setSendTest] = useState(false)
@@ -53,6 +54,10 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
   const advanced = mode === 'advanced'
 
   const inboxes = useQuery<Inbox[]>(`/projects/${project.id}/inboxes`)
+  // Folders other than INBOX only exist once an IMAP client stored something in them.
+  const folders = useQuery<Folder[]>(`/projects/${project.id}/folders${inbox ? `?inbox=${encodeURIComponent(inbox)}` : ''}`)
+  const folderChoices = advanced ? (folders.data ?? []) : []
+  const folder = folderChoices.some((f) => f.name === chosenFolder) ? chosenFolder : ''
   const query = useMemo(() => {
     const parts = [debounced.trim()]
     if (flags.has('unread')) parts.push('is:unread')
@@ -62,8 +67,16 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
     const q = parts.filter(Boolean).join(' ')
     if (q) params.set('q', q)
     if (inbox) params.set('inbox', inbox)
+    if (folder) params.set('folder', folder)
     return `/projects/${project.id}/messages?${params}`
-  }, [debounced, flags, limit, inbox, project.id])
+  }, [debounced, flags, limit, inbox, folder, project.id])
+  const scope = useMemo(() => {
+    const params = new URLSearchParams()
+    if (inbox) params.set('inbox', inbox)
+    if (folder) params.set('folder', folder)
+    const text = params.toString()
+    return text ? `?${text}` : ''
+  }, [inbox, folder])
   const page = useQuery<MessagePage>(query)
   const items = page.data?.items ?? []
 
@@ -105,7 +118,7 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
   const clearAll = async () => {
     if (!(await confirm({ title: t('inbox.clearTitle'), message: t('inbox.clearMessage', { project: project.name }), danger: true, confirmLabel: t('inbox.clear') }))) return
     try {
-      const res = await api<{ deleted: number }>(`/projects/${project.id}/messages${inbox ? `?inbox=${encodeURIComponent(inbox)}` : ''}`, { method: 'DELETE' })
+      const res = await api<{ deleted: number }>(`/projects/${project.id}/messages${scope}`, { method: 'DELETE' })
       toast(t('inbox.cleared', { count: res.deleted }))
       invalidate(`/projects/${project.id}`)
       navigate(projectPath(project))
@@ -115,7 +128,7 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
   }
 
   const markAllRead = async () => {
-    await api(`/projects/${project.id}/messages/read${inbox ? `?inbox=${encodeURIComponent(inbox)}` : ''}`, { method: 'POST' }).catch(error)
+    await api(`/projects/${project.id}/messages/read${scope}`, { method: 'POST' }).catch(error)
     invalidate(`/projects/${project.id}`)
     invalidate('/auth/me')
   }
@@ -143,7 +156,7 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const hasFilters = Boolean(debounced || flags.size || inbox)
+  const hasFilters = Boolean(debounced || flags.size || inbox || folder)
   const list = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="space-y-2 border-b p-3 divider">
@@ -173,6 +186,15 @@ function Inbox({ project, selectedId }: { project: Project; selectedId?: string 
                 <option key={i.id} value={i.slug}>
                   {i.name}
                   {i.kind === 'temporary' ? ` · ${t('inboxes.kinds.temporary')}` : ''}
+                </option>
+              ))}
+            </select>
+          )}
+          {folderChoices.length > 1 && (
+            <select className="input h-7 w-auto py-0 text-xs" value={folder} onChange={(e) => setChosenFolder(e.currentTarget.value)} aria-label={t('inbox.filterFolder')} title={t('inbox.filterFolder')}>
+              {folderChoices.map((f) => (
+                <option key={f.name} value={f.name === 'INBOX' ? '' : f.name}>
+                  {t('inbox.folderOption', { name: f.name, count: f.message_count })}
                 </option>
               ))}
             </select>

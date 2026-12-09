@@ -9,6 +9,7 @@ export interface SystemInfo {
   mode: 'local' | 'staging'
   auth: { enabled: boolean; password_login: boolean; needs_setup: boolean; oidc: { display_name: string } | null }
   smtp: { hostname: string; port: number | null; tls_port: number | null; starttls: boolean; require_auth: boolean; max_message_size: number }
+  imap: { enabled: boolean; port: number | null; tls_port: number | null; starttls: boolean }
   ui: { default_mode: UiMode; docs_url: string }
   public_url: string
   demo: boolean
@@ -79,6 +80,16 @@ export interface MessageSummary {
   tags: string[]
   sent_at: string | null
   received_at: string
+  /** IMAP folder: `INBOX` for captured mail. */
+  folder: string
+  uid: number
+}
+
+/** IMAP folder holding messages, with its counts. */
+export interface Folder {
+  name: string
+  message_count: number
+  unread_count: number
 }
 
 export interface Attachment {

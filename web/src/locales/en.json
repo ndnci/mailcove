@@ -106,7 +106,10 @@
     "tlsPort": "Implicit TLS (SMTPS) is also available on port {{port}}.",
     "authRequired": "This server requires SMTP authentication: create credentials on an inbox.",
     "authOptional": "No authentication needed. Any username and password are accepted unless they belong to an inbox.",
-    "passwordOnce": "Copy the password now: it will not be shown again."
+    "passwordOnce": "Copy the password now: it will not be shown again.",
+    "imapCredentials": "To read this inbox over IMAP, use the same host, username and password on port {{port}}.",
+    "imapNeedsCredentials": "IMAP is available on port {{port}}: sign in with the credentials of an inbox.",
+    "imapLocal": "IMAP is available on port {{port}}: sign in with an inbox slug (for example \"default\") and any password."
   },
   "inbox": {
     "allInboxes": "All inboxes",
@@ -124,6 +127,8 @@
     "deleteSelectedMessage_other": "{{count}} messages will be permanently deleted.",
     "deleteSelectedTitle": "Delete selected messages?",
     "filterInbox": "Filter by inbox",
+    "filterFolder": "IMAP folder",
+    "folderOption": "{{name}} ({{count}})",
     "filters": {
       "unread": "Unread",
       "starred": "Starred",
