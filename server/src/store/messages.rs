@@ -9,7 +9,21 @@ use crate::mail::search::Filter;
 const SUMMARY_COLUMNS: &str =
     "m.id, m.project_id, m.inbox_id, m.message_id, m.subject, m.from_addr, m.from_name, m.to_addrs, m.cc_addrs, m.bcc_addrs, \
      m.envelope_from, m.envelope_to, m.snippet, m.size, m.attachment_count, m.has_html, m.is_read, m.is_starred, m.tags, m.remote_addr, \
-     m.smtp_username, m.sent_at, m.received_at";
+     m.smtp_username, m.sent_at, m.received_at, m.folder, m.uid";
+
+/// The folder holding captured mail. Everything outside IMAP works on this folder unless asked
+/// otherwise.
+pub const INBOX: &str = "INBOX";
+
+/// IMAP system flags of a message. `seen` and `flagged` are the read and starred states.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Flags {
+    pub seen: bool,
+    pub flagged: bool,
+    pub answered: bool,
+    pub draft: bool,
+    pub deleted: bool,
+}
 
 #[derive(Debug, Clone, FromRow)]
 pub struct SummaryRow {
@@ -36,6 +50,8 @@ pub struct SummaryRow {
     pub smtp_username: Option<String>,
     pub sent_at: Option<i64>,
     pub received_at: i64,
+    pub folder: String,
+    pub uid: i64,
 }
 
 #[derive(Debug, Clone, Serialize, serde::Deserialize)]
@@ -60,6 +76,12 @@ pub struct Summary {
     pub tags: Vec<String>,
     pub sent_at: Option<String>,
     pub received_at: String,
+    /// IMAP folder: `INBOX` for captured mail.
+    #[serde(default)]
+    pub folder: String,
+    /// IMAP UID of the message inside its folder.
+    #[serde(default)]
+    pub uid: i64,
 }
 
 impl From<SummaryRow> for Summary {
@@ -87,6 +109,8 @@ impl From<SummaryRow> for Summary {
             has_html: r.has_html,
             is_read: r.is_read,
             is_starred: r.is_starred,
+            folder: r.folder,
+            uid: r.uid,
         }
     }
 }
@@ -136,6 +160,24 @@ pub struct Incoming<'a> {
     pub smtp_username: Option<&'a str>,
     pub raw: &'a [u8],
     pub parsed: &'a parse::Indexed,
+    pub placement: Placement<'a>,
+}
+
+/// Where a new message goes. Captured mail uses the default: `INBOX`, no flag, received now.
+#[derive(Debug, Clone, Copy)]
+pub struct Placement<'a> {
+    pub folder: &'a str,
+    pub flags: Flags,
+    /// Extra tags (IMAP keywords) added to the ones found in the headers.
+    pub keywords: &'a [String],
+    /// Arrival time in Unix milliseconds; now when absent.
+    pub received_at: Option<i64>,
+}
+
+impl Default for Placement<'_> {
+    fn default() -> Self {
+        Self { folder: INBOX, flags: Flags::default(), keywords: &[], received_at: None }
+    }
 }
 
 /// Stores a message and its search index entry; returns the new summary.
@@ -151,11 +193,34 @@ pub async fn insert(db: &Db, m: Incoming<'_>) -> ApiResult<Summary> {
             .chain(m.envelope_to.iter().cloned())
             .collect::<Vec<_>>()
             .join(" ");
+    let place = m.placement;
+    let mut tags = p.tags.clone();
+    for keyword in place.keywords {
+        if !tags.contains(keyword) && tags.len() < 20 {
+            tags.push(keyword.clone());
+        }
+    }
+    let now = now_ms();
     let mut tx = db.begin().await?;
+    // The UID comes from the folder counter, inside the same transaction as the message.
+    sqlx::query("INSERT OR IGNORE INTO imap_folders (inbox_id, name, uid_validity, uid_next, created_at) VALUES (?, ?, ?, 1, ?)")
+        .bind(m.inbox_id)
+        .bind(place.folder)
+        .bind(now / 1000)
+        .bind(now)
+        .execute(&mut *tx)
+        .await?;
+    let uid: i64 =
+        sqlx::query_scalar("UPDATE imap_folders SET uid_next = uid_next + 1 WHERE inbox_id = ? AND name = ? RETURNING uid_next - 1")
+            .bind(m.inbox_id)
+            .bind(place.folder)
+            .fetch_one(&mut *tx)
+            .await?;
     let rowid = sqlx::query(
         "INSERT INTO messages (id, project_id, inbox_id, message_id, subject, from_addr, from_name, to_addrs, cc_addrs, bcc_addrs, envelope_from, envelope_to, \
-         snippet, size, attachment_count, has_html, tags, remote_addr, smtp_username, sent_at, received_at, raw) \
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+         snippet, size, attachment_count, has_html, tags, remote_addr, smtp_username, sent_at, received_at, raw, \
+         folder, uid, is_read, is_starred, is_answered, is_draft, is_deleted) \
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     )
     .bind(&id)
     .bind(m.project_id)
@@ -173,12 +238,19 @@ pub async fn insert(db: &Db, m: Incoming<'_>) -> ApiResult<Summary> {
     .bind(m.raw.len() as i64)
     .bind(p.attachment_count)
     .bind(p.has_html)
-    .bind(serde_json::to_string(&p.tags)?)
+    .bind(serde_json::to_string(&tags)?)
     .bind(m.remote_addr)
     .bind(m.smtp_username)
     .bind(p.sent_at)
-    .bind(now_ms())
+    .bind(place.received_at.unwrap_or(now))
     .bind(m.raw)
+    .bind(place.folder)
+    .bind(uid)
+    .bind(place.flags.seen)
+    .bind(place.flags.flagged)
+    .bind(place.flags.answered)
+    .bind(place.flags.draft)
+    .bind(place.flags.deleted)
     .execute(&mut *tx)
     .await?
     .last_insert_rowid();
@@ -260,6 +332,8 @@ pub async fn load_detail(db: &Db, id: &str, public_url: &str) -> ApiResult<Detai
 pub struct ListQuery {
     pub project_id: String,
     pub inbox_id: Option<String>,
+    /// IMAP folder to look into; `INBOX` (the captured mail) when absent.
+    pub folder: Option<String>,
     pub filter: Filter,
     /// Only messages received strictly after this message id / time (for waiters).
     pub since_ms: Option<i64>,
@@ -282,6 +356,7 @@ fn push_filters<'a>(qb: &mut QueryBuilder<'a, Sqlite>, q: &'a ListQuery) {
     if let Some(inbox) = &q.inbox_id {
         qb.push(" AND m.inbox_id = ").push_bind(inbox);
     }
+    qb.push(" AND m.folder = ").push_bind(q.folder.as_deref().unwrap_or(INBOX));
     let f = &q.filter;
     if let Some(fts) = f.fts_match() {
         qb.push(" AND m.rowid IN (SELECT rowid FROM messages_fts WHERE messages_fts MATCH ").push_bind(fts).push(")");
@@ -362,13 +437,16 @@ pub async fn update(db: &Db, id: &str, patch: &Patch) -> ApiResult<()> {
     Ok(())
 }
 
-pub async fn mark_all_read(db: &Db, project_id: &str, inbox_id: Option<&str>) -> ApiResult<u64> {
-    Ok(sqlx::query("UPDATE messages SET is_read = 1 WHERE project_id = ?1 AND (?2 IS NULL OR inbox_id = ?2) AND is_read = 0")
-        .bind(project_id)
-        .bind(inbox_id)
-        .execute(db)
-        .await?
-        .rows_affected())
+pub async fn mark_all_read(db: &Db, project_id: &str, inbox_id: Option<&str>, folder: &str) -> ApiResult<u64> {
+    Ok(sqlx::query(
+        "UPDATE messages SET is_read = 1 WHERE project_id = ?1 AND (?2 IS NULL OR inbox_id = ?2) AND folder = ?3 AND is_read = 0",
+    )
+    .bind(project_id)
+    .bind(inbox_id)
+    .bind(folder)
+    .execute(db)
+    .await?
+    .rows_affected())
 }
 
 pub async fn delete(db: &Db, id: &str) -> ApiResult<()> {
@@ -417,6 +495,7 @@ mod tests {
                 smtp_username: None,
                 raw: raw.as_bytes(),
                 parsed: &parsed,
+                placement: Placement::default(),
             },
         )
         .await

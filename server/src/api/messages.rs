@@ -21,12 +21,13 @@ use crate::mail::search::{parse_date, Filter};
 use crate::mail::{mbox, parse};
 use crate::state::AppState;
 use crate::store::messages::{self, ListQuery};
-use crate::store::{audit, inboxes, shares};
+use crate::store::{audit, folders, inboxes, shares};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/projects/{project}/messages", get(list).delete(delete_many))
         .route("/projects/{project}/messages/read", post(mark_all_read))
+        .route("/projects/{project}/folders", get(list_folders))
         .route("/projects/{project}/import", post(import))
         .route("/projects/{project}/export", get(export))
         .route("/messages/{id}", get(get_one).patch(update).delete(remove))
@@ -45,6 +46,8 @@ pub struct MessageParams {
     /// Search query (see the search syntax documentation).
     pub q: Option<String>,
     pub inbox: Option<String>,
+    /// IMAP folder to list; `INBOX` (the captured mail) by default.
+    pub folder: Option<String>,
     pub to: Option<String>,
     pub from: Option<String>,
     pub subject: Option<String>,
@@ -89,6 +92,7 @@ pub async fn build_query(state: &AppState, project_id: &str, p: &MessageParams) 
     Ok(ListQuery {
         project_id: project_id.to_string(),
         inbox_id,
+        folder: p.folder.as_deref().map(folders::canonical),
         filter,
         since_ms: None,
         limit: p.limit.unwrap_or(50),
@@ -106,6 +110,22 @@ async fn list(
     let (project, _) = project_with_role(&state, &p, &project, ProjectRole::Viewer).await?;
     let query = build_query(&state, &project.id, &params).await?;
     Ok(Json(messages::list(&state.db, &query).await?))
+}
+
+/// IMAP folders holding messages, with their counts. `INBOX` (the captured mail) comes first;
+/// the others only exist once an IMAP client stored something in them.
+async fn list_folders(
+    State(state): State<AppState>,
+    Auth(p): Auth,
+    Path(project): Path<String>,
+    Query(params): Query<MessageParams>,
+) -> ApiResult<Json<Vec<folders::FolderInfo>>> {
+    let (project, _) = project_with_role(&state, &p, &project, ProjectRole::Viewer).await?;
+    let inbox_id = match &params.inbox {
+        Some(slug) => Some(inboxes::get(&state.db, &project.id, slug).await?.id),
+        None => None,
+    };
+    Ok(Json(folders::with_counts(&state.db, &project.id, inbox_id.as_deref()).await?))
 }
 
 /// Deletes all messages matching the filters (all messages when no filter is given).
@@ -141,7 +161,8 @@ async fn mark_all_read(
         Some(slug) => Some(inboxes::get(&state.db, &project.id, slug).await?.id),
         None => None,
     };
-    let updated = messages::mark_all_read(&state.db, &project.id, inbox_id.as_deref()).await?;
+    let folder = params.folder.as_deref().map(folders::canonical).unwrap_or_else(|| messages::INBOX.to_string());
+    let updated = messages::mark_all_read(&state.db, &project.id, inbox_id.as_deref(), &folder).await?;
     state.events.publish(Event { kind: EventKind::MessagesCleared, project_id: project.id, inbox_id, message_id: None, data: None });
     Ok(Json(json!({ "updated": updated })))
 }

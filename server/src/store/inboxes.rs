@@ -138,7 +138,7 @@ pub async fn with_patterns(db: &Db, project_id: Option<&str>) -> ApiResult<Vec<I
 
 pub async fn to_dto(db: &Db, row: InboxRow) -> ApiResult<Inbox> {
     let (message_count, unread_count): (i64, i64) =
-        sqlx::query_as("SELECT COUNT(*), COALESCE(SUM(is_read = 0), 0) FROM messages WHERE inbox_id = ?")
+        sqlx::query_as("SELECT COUNT(*), COALESCE(SUM(is_read = 0), 0) FROM messages WHERE inbox_id = ? AND folder = 'INBOX'")
             .bind(&row.id)
             .fetch_one(db)
             .await?;
@@ -214,7 +214,7 @@ pub async fn set_credentials(db: &Db, inbox_id: &str, username: Option<&str>, pa
 
 /// Number of messages accepted by an inbox during the last hour (simulation quotas).
 pub async fn recent_count(db: &Db, inbox_id: &str) -> ApiResult<i64> {
-    Ok(sqlx::query_scalar("SELECT COUNT(*) FROM messages WHERE inbox_id = ? AND received_at >= ?")
+    Ok(sqlx::query_scalar("SELECT COUNT(*) FROM messages WHERE inbox_id = ? AND folder = 'INBOX' AND received_at >= ?")
         .bind(inbox_id)
         .bind(now_ms() - 3_600_000)
         .fetch_one(db)

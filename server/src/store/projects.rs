@@ -45,7 +45,7 @@ pub async fn get(db: &Db, id_or_slug: &str) -> ApiResult<ProjectRow> {
 
 pub async fn to_dto(db: &Db, row: ProjectRow, role: Option<ProjectRole>) -> ApiResult<Project> {
     let (message_count, unread_count): (i64, i64) =
-        sqlx::query_as("SELECT COUNT(*), COALESCE(SUM(is_read = 0), 0) FROM messages WHERE project_id = ?")
+        sqlx::query_as("SELECT COUNT(*), COALESCE(SUM(is_read = 0), 0) FROM messages WHERE project_id = ? AND folder = 'INBOX'")
             .bind(&row.id)
             .fetch_one(db)
             .await?;

@@ -13,7 +13,7 @@ use crate::events::{Event, EventKind};
 use crate::mail::parse::{self, Indexed};
 use crate::state::{AppState, Metrics};
 use crate::store::inboxes::{self, InboxRow};
-use crate::store::messages::{self, Summary};
+use crate::store::messages::{self, Placement, Summary};
 use crate::store::projects;
 use crate::util::glob_match;
 
@@ -94,8 +94,21 @@ pub async fn route(state: &AppState, env: &Envelope, idx: &Indexed) -> ApiResult
     inboxes::default_for(db, &project.id).await
 }
 
-/// Stores an already-routed message.
+/// Stores an already-routed message captured by SMTP, the import API or the demo seeder.
 pub async fn store(state: &AppState, inbox: &InboxRow, env: &Envelope, raw: &[u8], idx: &Indexed) -> ApiResult<Summary> {
+    store_in(state, inbox, env, raw, idx, Placement::default()).await
+}
+
+/// Stores a message in a folder of an inbox. Only `INBOX` counts as received mail: a message
+/// put in another folder by an IMAP client fires no webhook and wakes no waiter.
+pub async fn store_in(
+    state: &AppState,
+    inbox: &InboxRow,
+    env: &Envelope,
+    raw: &[u8],
+    idx: &Indexed,
+    placement: Placement<'_>,
+) -> ApiResult<Summary> {
     let summary = messages::insert(
         &state.db,
         messages::Incoming {
@@ -107,6 +120,7 @@ pub async fn store(state: &AppState, inbox: &InboxRow, env: &Envelope, raw: &[u8
             smtp_username: env.smtp_username.as_deref(),
             raw,
             parsed: idx,
+            placement,
         },
     )
     .await?;
@@ -126,14 +140,25 @@ pub async fn store(state: &AppState, inbox: &InboxRow, env: &Envelope, raw: &[u8
             });
         }
     }
-    state.events.publish(Event {
-        kind: EventKind::MessageReceived,
-        project_id: summary.project_id.clone(),
-        inbox_id: Some(summary.inbox_id.clone()),
-        message_id: Some(summary.id.clone()),
-        data: Some(serde_json::to_value(&summary)?),
-    });
-    tracing::info!(id = %summary.id, project = %project.slug, inbox = %inbox.slug, size = raw.len(), "message received");
+    if summary.folder == messages::INBOX {
+        state.events.publish(Event {
+            kind: EventKind::MessageReceived,
+            project_id: summary.project_id.clone(),
+            inbox_id: Some(summary.inbox_id.clone()),
+            message_id: Some(summary.id.clone()),
+            data: Some(serde_json::to_value(&summary)?),
+        });
+    } else {
+        // Lists and IMAP sessions refresh; nothing is announced as received.
+        state.events.publish(Event {
+            kind: EventKind::MessagesCleared,
+            project_id: summary.project_id.clone(),
+            inbox_id: Some(summary.inbox_id.clone()),
+            message_id: None,
+            data: None,
+        });
+    }
+    tracing::info!(id = %summary.id, project = %project.slug, inbox = %inbox.slug, folder = %summary.folder, size = raw.len(), "message stored");
     Ok(summary)
 }
 

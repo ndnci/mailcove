@@ -403,6 +403,8 @@ mod tests {
             tags: vec!["signup".into()],
             sent_at: None,
             received_at: String::new(),
+            folder: "INBOX".into(),
+            uid: 1,
         }
     }
 
