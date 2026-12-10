@@ -4,6 +4,8 @@ In advanced mode, the <Icon name="bolt" /> **Quick actions** button (<kbd>Ctrl</
 <kbd>K</kbd>) opens a searchable grid of guided tasks. Only the actions allowed by your role on
 the current project are shown.
 
+<Screenshot name="quick-actions" alt="The Quick actions launcher of Mailcove" caption="Quick actions" />
+
 | Group | Actions |
 | --- | --- |
 | Testing & CI | temporary inbox, send a test message, automation recipes, add a webhook, simulate failures |

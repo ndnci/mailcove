@@ -156,3 +156,32 @@ a.mc-feature:hover {
     transform: none;
   }
 }
+
+/* Screenshots in both themes (Screenshot.vue): only the one matching the site's theme shows. */
+.mc-dark-only,
+.dark .mc-light-only {
+  display: none;
+}
+.dark .mc-dark-only {
+  display: block;
+}
+.mc-shot {
+  margin: 20px 0;
+}
+.mc-shot img {
+  width: 100%;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+}
+.mc-shot figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+  text-align: center;
+}
+/* Several screenshots side by side, two per row on wide screens. */
+.mc-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0 20px;
+}

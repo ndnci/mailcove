@@ -12,4 +12,6 @@ environments send the same thing.
 - **Headers** that differ, ignoring volatile ones (`Date`, `Message-ID`, `Received`,
   `DKIM-Signature`, `Return-Path`).
 
+<Screenshot name="compare" alt="Two emails compared in Mailcove" caption="Email comparison" />
+
 API: `GET /api/v1/compare?a=<message id>&b=<message id>`.

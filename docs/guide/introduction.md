@@ -4,6 +4,8 @@ Mailcove is an SMTP server that **never delivers mail**. Point your application 
 message it sends is captured, stored and shown in a web interface, so you can check content,
 layout, headers and attachments without spamming real people.
 
+![Mailcove in the light and the dark theme](/screenshots/presentation.png)
+
 It is designed for three situations:
 
 | | Local development | Shared staging | CI pipelines |
@@ -32,6 +34,22 @@ simplicity and adds what teams and pipelines need:
 - <Icon name="diff" /> **Email comparison**: diff two messages (fields, headers, text, HTML, links).
 - <Icon name="feather" /> **Light**: one static Rust binary with the UI embedded, SQLite storage,
   a ~10 MB container image.
+
+## Screenshots
+
+Every screen exists in a light and a dark theme; this page follows the theme you chose for the
+documentation. Click a screenshot to open it full size.
+
+<div class="mc-shots">
+<Screenshot name="simple" alt="Simple mode in Mailcove" caption="Simple mode" />
+<Screenshot name="codes" alt="Links and one-time codes in Mailcove" caption="Links and one-time codes" />
+<Screenshot name="quick-actions" alt="Quick actions in Mailcove" caption="Quick actions" />
+<Screenshot name="automation" alt="Automation recipes in Mailcove" caption="Automation recipes" />
+<Screenshot name="webhooks" alt="Webhooks and deliveries in Mailcove" caption="Webhooks and deliveries" />
+<Screenshot name="inboxes" alt="Inboxes and failure simulation in Mailcove" caption="Inboxes and failure simulation" />
+<Screenshot name="compare" alt="Email comparison in Mailcove" caption="Email comparison" />
+<Screenshot name="hero" alt="Advanced mode in Mailcove" caption="Advanced mode" />
+</div>
 
 ## How it works
 

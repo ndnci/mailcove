@@ -27,6 +27,8 @@ Email HTML is untrusted. Mailcove never injects it into the application page:
 
 ## Links and one-time codes
 
+<Screenshot name="codes" alt="The Links and codes tab of a message in Mailcove" caption="Links and one-time codes" />
+
 For every message Mailcove extracts:
 
 - `links`: unique http(s) URLs from `href` attributes and from the text, in order;

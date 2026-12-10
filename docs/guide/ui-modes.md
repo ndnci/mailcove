@@ -11,6 +11,8 @@ links & codes, share, delete. Nothing else on screen.
 
 It is the default in [local mode](../reference/configuration#mode).
 
+<Screenshot name="simple" alt="Simple mode of Mailcove" caption="Simple mode" />
+
 ## <Icon name="sidebar" /> Advanced
 
 Adds a sidebar and the **Quick actions** launcher (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd>):
@@ -28,6 +30,8 @@ Adds a sidebar and the **Quick actions** launcher (<kbd>Ctrl</kbd>/<kbd>⌘</kbd
 In advanced mode, message rows also get checkboxes to compare or delete several messages, and
 a folder selector appears next to the filters when an [IMAP](./imap) client stored messages
 outside `INBOX` (drafts, sent copies).
+
+<Screenshot name="hero" alt="Advanced mode of Mailcove" caption="Advanced mode" />
 
 ## Keyboard shortcuts
 

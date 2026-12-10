@@ -7,6 +7,8 @@ with their content) and optionally the raw message. No polling.
 Create them in <UiPath :items="['Webhooks', 'New webhook']" /> (project admins) or with
 `POST /api/v1/projects/{project}/webhooks`.
 
+<Screenshot name="webhooks" alt="Webhooks and their deliveries in Mailcove" caption="Webhooks and deliveries" />
+
 ## Options
 
 | Option | Description |

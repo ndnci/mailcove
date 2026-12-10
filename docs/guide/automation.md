@@ -13,6 +13,11 @@ most powerful:
 All of them return full messages: subject, addresses, text, HTML, headers, attachments, and the
 extracted `links` and `codes`.
 
+In advanced mode, <Icon name="bolt" /> **Quick actions** › **Automation recipes** shows
+ready-to-copy snippets for curl, the CLI, Playwright and GitHub Actions.
+
+<Screenshot name="automation" alt="Automation recipes in Mailcove" caption="Automation recipes" />
+
 ## Wait for emails
 
 ```http

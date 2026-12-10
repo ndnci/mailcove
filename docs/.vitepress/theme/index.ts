@@ -7,6 +7,7 @@ import Flow from './components/Flow.vue'
 import Yes from './components/Yes.vue'
 import No from './components/No.vue'
 import HomeFeatures from './components/HomeFeatures.vue'
+import Screenshot from './components/Screenshot.vue'
 import './style.css'
 import './callout-icons.css'
 
@@ -19,5 +20,6 @@ export default {
     app.component('Flow', Flow)
     app.component('Yes', Yes)
     app.component('No', No)
+    app.component('Screenshot', Screenshot)
   },
 } satisfies Theme

@@ -3,6 +3,8 @@
 Real mail servers are slow, reject messages, drop connections and enforce quotas. Mailcove can
 reproduce all of that per inbox so you can test retries, error handling and timeouts.
 
+<Screenshot name="inboxes" alt="Inboxes and failure simulation in Mailcove" caption="Inboxes and failure simulation" />
+
 <UiPath :items="['Inboxes', 'Simulation']" /> (project admins), or `PATCH
 /api/v1/projects/{project}/inboxes/{inbox}` with a `simulation` object:
 
