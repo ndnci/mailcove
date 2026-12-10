@@ -18,6 +18,15 @@
   display: inline-block;
   vertical-align: -0.2em;
 }
+/* In a heading, the icon follows the heading's size instead of the text's 18 px, and takes
+   the brand colour so that it reads as a marker rather than a stray glyph. */
+.vp-doc :is(h1, h2, h3, h4) .mc-icon {
+  width: 0.92em;
+  height: 0.92em;
+  margin-inline-end: 0.2em;
+  vertical-align: -0.1em;
+  color: var(--vp-c-brand-1);
+}
 
 /* Callouts: Tabler icon before the title, tinted with the callout color. */
 .vp-doc .custom-block .custom-block-title {
