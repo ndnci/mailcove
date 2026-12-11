@@ -1,0 +1,107 @@
+# Takes the screenshots shown in the README and the documentation, in English, light and dark:
+# Mailcove built from the Dockerfile and started in demo mode, more fictional data sent through
+# its API and SMTP, every screen captured with Playwright (scripts/screenshots/capture.sh). Runs
+# only when the web UI, its texts, the demo data or the capture scripts change: on pull requests
+# (previews in the PR description) and after a merge to main (the README and documentation
+# images). Also runs by hand.
+#
+# This workflow has no write access, so it is safe for pull requests from forks: it uploads the
+# images as an artifact and "Publish screenshots" (screenshots-publish.yml) stores them on the
+# `screenshots` branch. Nothing is ever committed to main.
+name: Screenshots
+
+on:
+  pull_request:
+    paths:
+      - "web/**"
+      - "server/src/demo.rs"
+      - "scripts/screenshots/**"
+      - ".github/workflows/screenshots*.yml"
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "server/src/demo.rs"
+      - "scripts/screenshots/**"
+      - ".github/workflows/screenshots*.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: screenshots-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # After a merge, the pull request's preview already shows this exact tree when the branch
+      # was up to date: reuse it instead of building again.
+      - name: Reuse the pull request's captures
+        id: reuse
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/screenshots"
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' || true)
+          [ -n "$pr" ] && git fetch -q --depth 1 origin screenshots || exit 0
+          # Only previews captured from a branch of this repository are reused, never a fork's.
+          tree=$(git show "FETCH_HEAD:pr-$pr/meta.json" 2>/dev/null |
+            python3 -c 'import json, sys; m = json.load(sys.stdin); print(m["tree"] if m.get("trusted") else "")' || true)
+          if [ -n "$tree" ] && [ "$tree" = "$(git rev-parse 'HEAD^{tree}')" ]; then
+            git archive FETCH_HEAD "pr-$pr/after" | tar -x -C "$RUNNER_TEMP"
+            mv "$RUNNER_TEMP/pr-$pr/after/"*.png "$RUNNER_TEMP/screenshots/"
+            echo "Reusing the captures of #$pr."
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v3
+        if: steps.reuse.outputs.done != 'true'
+      # The full image, as released; the layers cached by CI's Docker job are reused.
+      - name: Build Mailcove
+        if: steps.reuse.outputs.done != 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: full
+          load: true
+          tags: mailcove-screenshots:latest
+          cache-from: type=gha,scope=full
+      - uses: actions/setup-node@v4
+        if: steps.reuse.outputs.done != 'true'
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: scripts/screenshots/package-lock.json
+      - name: Install Playwright, Chromium and the UI fonts
+        if: steps.reuse.outputs.done != 'true'
+        working-directory: scripts/screenshots
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-inter fonts-jetbrains-mono
+      - name: Capture the screens
+        if: steps.reuse.outputs.done != 'true'
+        env:
+          PLAYWRIGHT_OUTPUT_DIR: ${{ runner.temp }}/playwright
+        run: sh scripts/screenshots/capture.sh mailcove-screenshots:latest "$RUNNER_TEMP/screenshots"
+      - name: Describe the capture
+        run: |
+          printf '{"tree": "%s"}\n' "$(git rev-parse 'HEAD^{tree}')" > "$RUNNER_TEMP/screenshots/meta.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: ${{ runner.temp }}/playwright
+          retention-days: 7
