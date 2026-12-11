@@ -13,7 +13,7 @@ set -eu
 message=$(grep -v '^#' "$1" || true)
 subject=$(printf '%s\n' "$message" | sed -n '1p')
 
-# Commits that Git writes itself, and those that autosquash folds away.
+# Commits that Git writes itself, and the fixup commits that a rebase folds away.
 case "$subject" in
   "Merge "* | "Revert \""* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;;
 esac

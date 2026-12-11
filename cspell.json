@@ -83,6 +83,7 @@
     "vérifier"
   ],
   "ignorePaths": [
+    "cspell.json",
     "pnpm-lock.yaml",
     "Cargo.lock",
     "**/CHANGELOG.md",
