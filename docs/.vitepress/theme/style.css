@@ -194,3 +194,63 @@ a.mc-feature:hover {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 0 20px;
 }
+
+/* Hero buttons with icons (HeroActions.vue), drawn like the theme's own. */
+.mc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 24px;
+}
+.VPHero.has-image .mc-hero-actions {
+  justify-content: center;
+}
+@media (min-width: 640px) {
+  .mc-hero-actions {
+    padding-top: 32px;
+  }
+}
+@media (min-width: 960px) {
+  .VPHero.has-image .mc-hero-actions {
+    justify-content: flex-start;
+  }
+}
+.mc-hero-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  padding: 0 20px;
+  line-height: 38px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.25s, border-color 0.25s, background-color 0.25s;
+}
+.mc-hero-action.brand {
+  border-color: var(--vp-button-brand-border);
+  color: var(--vp-button-brand-text);
+  background-color: var(--vp-button-brand-bg);
+}
+.mc-hero-action.brand:hover {
+  border-color: var(--vp-button-brand-hover-border);
+  color: var(--vp-button-brand-hover-text);
+  background-color: var(--vp-button-brand-hover-bg);
+}
+.mc-hero-action.alt {
+  border-color: var(--vp-button-alt-border);
+  color: var(--vp-button-alt-text);
+  background-color: var(--vp-button-alt-bg);
+}
+.mc-hero-action.alt:hover {
+  border-color: var(--vp-button-alt-hover-border);
+  color: var(--vp-button-alt-hover-text);
+  background-color: var(--vp-button-alt-hover-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-hero-action {
+    transition: none;
+  }
+}

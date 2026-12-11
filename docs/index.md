@@ -8,16 +8,20 @@ hero:
   image:
     src: /logo.png
     alt: Mailcove
-  actions:
-    - theme: brand
-      text: Get started
-      link: /guide/introduction
-    - theme: alt
-      text: Testing & CI
-      link: /guide/automation
-    - theme: alt
-      text: View on GitHub
-      link: https://github.com/ndnci/mailcove
+
+heroActions:
+  - theme: brand
+    text: Get started
+    link: /guide/introduction
+    icon: rocket
+  - theme: alt
+    text: Testing & CI
+    link: /guide/automation
+    icon: robot
+  - theme: alt
+    text: View on GitHub
+    link: https://github.com/ndnci/mailcove
+    icon: github
 
 featureCards:
   - icon: feather
