@@ -4,9 +4,10 @@
 //! itself instead of the full-text index (which matches word prefixes).
 
 use chrono::NaiveDate;
-use mail_parser::{Address, MessageParser};
+use mail_parser::{AddressList, MessageParser};
 
 use super::lex::{SeqSet, Token};
+use crate::mail::parse;
 use crate::store::folders::Meta;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -150,18 +151,21 @@ impl Content {
         let Some(message) = MessageParser::default().parse(raw) else {
             return Self { headers: vec![], body: String::from_utf8_lossy(raw).to_lowercase() };
         };
-        let people = |address: Option<&Address<'_>>| {
+        let people = |address: Option<AddressList<'_>>| {
             address
                 .map(|a| {
-                    a.iter().map(|x| format!("{} {}", x.name().unwrap_or_default(), x.address().unwrap_or_default())).collect::<Vec<_>>()
+                    a.mailboxes()
+                        .map(|x| format!("{} {}", x.name().unwrap_or_default(), x.address().unwrap_or_default()))
+                        .collect::<Vec<_>>()
                 })
                 .unwrap_or_default()
                 .join(" ")
         };
         let headers = message
-            .headers_raw()
+            .headers()
+            .iter()
+            .filter_map(|header| Some((header.name().as_str().to_lowercase(), std::str::from_utf8(header.raw_value()).ok()?)))
             .map(|(name, value)| {
-                let name = name.to_lowercase();
                 let decoded = match name.as_str() {
                     "subject" => message.subject().unwrap_or_default().to_string(),
                     "from" => people(message.from()),
@@ -175,8 +179,8 @@ impl Content {
             })
             .collect();
         let mut body = String::new();
-        for part in message.text_bodies().chain(message.html_bodies()) {
-            if let Some(text) = part.text_contents() {
+        for part in message.text_body().chain(message.html_body()) {
+            if let Ok(text) = std::str::from_utf8(&parse::contents(&part)) {
                 body.push_str(&text.to_lowercase());
                 body.push('\n');
             }

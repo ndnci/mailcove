@@ -2,7 +2,7 @@
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use mail_parser::{Address, ContentType, Message, MessagePart, MimeHeaders, PartType};
+use mail_parser::{AddressList, ContentType, Message, MessagePart, MessageRef};
 
 use super::lex::{is_keyword, push_literal, push_nstring, push_string, Token};
 use crate::store::folders::Meta;
@@ -193,14 +193,14 @@ pub fn render(items: &[Item], meta: &Meta, flags: Flags, raw: Option<&[u8]>) -> 
             Item::Envelope => {
                 out.extend_from_slice(b"ENVELOPE ");
                 match &message {
-                    Some(m) => envelope(&mut out, m),
+                    Some(m) => envelope(&mut out, m.root()),
                     None => out.extend_from_slice(b"(NIL NIL NIL NIL NIL NIL NIL NIL NIL NIL)"),
                 }
             }
             Item::Structure { extended } => {
                 out.extend_from_slice(if *extended { b"BODYSTRUCTURE " } else { b"BODY " });
                 match &message {
-                    Some(m) => structure(&mut out, m, m.root_part(), *extended),
+                    Some(m) => structure(&mut out, m.root().root_part(), *extended),
                     None => leaf_fallback(&mut out, raw),
                 }
             }
@@ -275,52 +275,46 @@ fn section_bytes(raw: &[u8], message: Option<&Message<'_>>, section: &Section) -
     if section.path.is_empty() {
         return message_section(raw, &section.kind);
     }
-    let Some((owner, part)) = message.and_then(|m| locate(m, &section.path)) else { return Vec::new() };
-    let source: &[u8] = &owner.raw_message;
-    let slice = |from: u32, to: u32| source.get(from as usize..(to as usize).max(from as usize)).unwrap_or_default().to_vec();
+    let Some(part) = message.and_then(|m| locate(m.root(), &section.path)) else { return Vec::new() };
     match &section.kind {
-        Kind::Whole => slice(part.offset_body, part.offset_end),
-        Kind::Mime => slice(part.offset_header, part.offset_body),
+        Kind::Whole => part.raw_body().to_vec(),
+        Kind::Mime => part.raw_headers().to_vec(),
         // HEADER, TEXT and HEADER.FIELDS of a part only exist for an embedded message.
-        kind => match &part.body {
-            PartType::Message(nested) => {
-                let root = nested.root_part();
-                let bytes = nested.raw_message.get(root.offset_header as usize..root.offset_end as usize).unwrap_or_default();
-                message_section(bytes, kind)
-            }
-            _ => Vec::new(),
+        kind => match part.nested() {
+            Some(nested) => message_section(nested.raw(), kind),
+            None => Vec::new(),
         },
     }
 }
 
-/// Finds the MIME part designated by an IMAP part path, with the message owning its bytes.
-fn locate<'m, 'x>(message: &'m Message<'x>, path: &[u32]) -> Option<(&'m Message<'x>, &'m MessagePart<'x>)> {
-    let mut owner = message;
+/// Finds the MIME part designated by an IMAP part path.
+fn locate<'m>(message: MessageRef<'m>, path: &[u32]) -> Option<MessagePart<'m>> {
     let mut part = message.root_part();
     for &n in path {
-        if let PartType::Message(nested) = &part.body {
-            owner = nested;
+        if let Some(nested) = part.nested() {
             part = nested.root_part();
         }
-        part = match &part.body {
-            PartType::Multipart(ids) => owner.parts.get(*ids.get(n as usize - 1)? as usize)?,
-            _ if n == 1 => part,
-            _ => return None,
+        part = if part.is_multipart() {
+            part.children().nth(n as usize - 1)?
+        } else if n == 1 {
+            part
+        } else {
+            return None;
         };
     }
-    Some((owner, part))
+    Some(part)
 }
 
-fn raw_header(message: &Message<'_>, part: &MessagePart<'_>, name: &str) -> Option<String> {
-    let header = part.headers().iter().find(|h| h.name().eq_ignore_ascii_case(name))?;
-    let bytes = message.raw_message.get(header.offset_start() as usize..header.offset_end() as usize)?;
-    let text = String::from_utf8_lossy(bytes);
+/// Unfolded value of a header field of `part`, as written in the message.
+fn raw_header(part: MessagePart<'_>, name: &str) -> Option<String> {
+    let header = part.headers().iter().find(|h| h.name().as_str().eq_ignore_ascii_case(name))?;
+    let text = String::from_utf8_lossy(header.raw_value());
     let unfolded = text.split(['\r', '\n']).map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" ");
     (!unfolded.is_empty()).then_some(unfolded)
 }
 
-fn push_header(out: &mut Vec<u8>, message: &Message<'_>, part: &MessagePart<'_>, name: &str) {
-    push_nstring(out, raw_header(message, part, name).as_deref().map(str::as_bytes));
+fn push_header(out: &mut Vec<u8>, part: MessagePart<'_>, name: &str) {
+    push_nstring(out, raw_header(part, name).as_deref().map(str::as_bytes));
 }
 
 /// Display names must be ASCII in an envelope: anything else is sent as an encoded word.
@@ -332,8 +326,8 @@ fn encode_name(name: &str) -> String {
     }
 }
 
-fn push_addresses(out: &mut Vec<u8>, address: Option<&Address<'_>>) {
-    let list: Vec<_> = address.map(|a| a.iter().filter(|x| x.address().is_some() || x.name().is_some()).collect()).unwrap_or_default();
+fn push_addresses(out: &mut Vec<u8>, address: Option<AddressList<'_>>) {
+    let list: Vec<_> = address.map(|a| a.mailboxes().filter(|x| x.address().is_some() || x.name().is_some()).collect()).unwrap_or_default();
     if list.is_empty() {
         out.extend_from_slice(b"NIL");
         return;
@@ -356,12 +350,12 @@ fn push_addresses(out: &mut Vec<u8>, address: Option<&Address<'_>>) {
 }
 
 /// `(date subject from sender reply-to to cc bcc in-reply-to message-id)`.
-fn envelope(out: &mut Vec<u8>, message: &Message<'_>) {
+fn envelope(out: &mut Vec<u8>, message: MessageRef<'_>) {
     let root = message.root_part();
     out.push(b'(');
-    push_header(out, message, root, "Date");
+    push_header(out, root, "Date");
     out.push(b' ');
-    push_header(out, message, root, "Subject");
+    push_header(out, root, "Subject");
     for address in [
         message.from(),
         message.sender().or(message.from()),
@@ -374,31 +368,31 @@ fn envelope(out: &mut Vec<u8>, message: &Message<'_>) {
         push_addresses(out, address);
     }
     out.push(b' ');
-    push_header(out, message, root, "In-Reply-To");
+    push_header(out, root, "In-Reply-To");
     out.push(b' ');
-    push_header(out, message, root, "Message-ID");
+    push_header(out, root, "Message-ID");
     out.push(b')');
 }
 
-fn push_params(out: &mut Vec<u8>, content_type: Option<&ContentType<'_>>, default_charset: bool) {
-    let attributes = content_type.and_then(|c| c.attributes()).unwrap_or_default();
+fn push_params(out: &mut Vec<u8>, content_type: Option<ContentType<'_>>, default_charset: bool) {
+    let attributes: Vec<(&str, &str)> = content_type.map(|c| c.attributes().collect()).unwrap_or_default();
     if attributes.is_empty() {
         out.extend_from_slice(if default_charset { b"(\"CHARSET\" \"US-ASCII\")" } else { b"NIL" });
         return;
     }
     out.push(b'(');
-    for (i, attribute) in attributes.iter().enumerate() {
+    for (i, (name, value)) in attributes.iter().enumerate() {
         if i > 0 {
             out.push(b' ');
         }
-        push_string(out, attribute.name.to_ascii_uppercase().as_bytes());
+        push_string(out, name.to_ascii_uppercase().as_bytes());
         out.push(b' ');
-        push_string(out, attribute.value.as_bytes());
+        push_string(out, value.as_bytes());
     }
     out.push(b')');
 }
 
-fn push_disposition(out: &mut Vec<u8>, part: &MessagePart<'_>) {
+fn push_disposition(out: &mut Vec<u8>, part: MessagePart<'_>) {
     match part.content_disposition() {
         Some(disposition) => {
             out.push(b'(');
@@ -411,38 +405,32 @@ fn push_disposition(out: &mut Vec<u8>, part: &MessagePart<'_>) {
     }
 }
 
-fn structure(out: &mut Vec<u8>, message: &Message<'_>, part: &MessagePart<'_>, extended: bool) {
+fn structure(out: &mut Vec<u8>, part: MessagePart<'_>, extended: bool) {
     let content_type = part.content_type();
-    if let PartType::Multipart(ids) = &part.body {
-        let children: Vec<&MessagePart<'_>> = ids.iter().filter_map(|id| message.parts.get(*id as usize)).collect();
-        if !children.is_empty() {
-            out.push(b'(');
-            for child in children {
-                structure(out, message, child, extended);
-            }
-            out.push(b' ');
-            push_string(out, content_type.and_then(|c| c.subtype()).unwrap_or("mixed").to_ascii_uppercase().as_bytes());
-            if extended {
-                out.push(b' ');
-                push_params(out, content_type, false);
-                out.push(b' ');
-                push_disposition(out, part);
-                out.extend_from_slice(b" NIL NIL");
-            }
-            out.push(b')');
-            return;
+    if part.is_multipart() && part.children().len() > 0 {
+        out.push(b'(');
+        for child in part.children() {
+            structure(out, child, extended);
         }
+        out.push(b' ');
+        push_string(out, content_type.and_then(|c| c.subtype()).unwrap_or("mixed").to_ascii_uppercase().as_bytes());
+        if extended {
+            out.push(b' ');
+            push_params(out, content_type, false);
+            out.push(b' ');
+            push_disposition(out, part);
+            out.extend_from_slice(b" NIL NIL");
+        }
+        out.push(b')');
+        return;
     }
-    let nested = match &part.body {
-        PartType::Message(m) => Some(m),
-        _ => None,
-    };
+    let nested = part.nested();
     let (kind, subtype) = match content_type {
         Some(c) => (c.ctype().to_ascii_uppercase(), c.subtype().unwrap_or("plain").to_ascii_uppercase()),
         None if nested.is_some() => ("MESSAGE".into(), "RFC822".into()),
         None => ("TEXT".into(), "PLAIN".into()),
     };
-    let body = message.raw_message.get(part.offset_body as usize..part.offset_end as usize).unwrap_or_default();
+    let body = part.raw_body();
     let lines = body.iter().filter(|b| **b == b'\n').count();
     out.push(b'(');
     push_string(out, kind.as_bytes());
@@ -453,9 +441,9 @@ fn structure(out: &mut Vec<u8>, message: &Message<'_>, part: &MessagePart<'_>, e
     out.push(b' ');
     push_nstring(out, part.content_id().map(|id| format!("<{id}>")).as_deref().map(str::as_bytes));
     out.push(b' ');
-    push_header(out, message, part, "Content-Description");
+    push_header(out, part, "Content-Description");
     out.push(b' ');
-    let encoding = raw_header(message, part, "Content-Transfer-Encoding").unwrap_or_else(|| "7BIT".into());
+    let encoding = raw_header(part, "Content-Transfer-Encoding").unwrap_or_else(|| "7BIT".into());
     push_string(out, encoding.to_ascii_uppercase().as_bytes());
     out.extend_from_slice(format!(" {}", body.len()).as_bytes());
     match nested {
@@ -463,7 +451,7 @@ fn structure(out: &mut Vec<u8>, message: &Message<'_>, part: &MessagePart<'_>, e
             out.push(b' ');
             envelope(out, inner);
             out.push(b' ');
-            structure(out, inner, inner.root_part(), extended);
+            structure(out, inner.root_part(), extended);
             out.extend_from_slice(format!(" {lines}").as_bytes());
         }
         _ if kind == "TEXT" => out.extend_from_slice(format!(" {lines}").as_bytes()),
