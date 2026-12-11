@@ -31,3 +31,8 @@ PROMPT.txt
 
 # Cargo cache when building through Docker (make rust-*)
 /.cache/
+
+# Screenshots copied from the screenshots branch (scripts/screenshots/fetch.sh)
+docs/public/screenshots/
+# Playwright output of the screenshots (scripts/screenshots/)
+scripts/screenshots/test-results/

@@ -73,6 +73,28 @@ missing key, but a translation is better still).
 
 Server error messages are not translated: the API returns stable codes (`errors.<code>` keys).
 
+## Screenshots
+
+The screenshots of the README and of this site are taken by GitHub Actions, never on a
+developer's machine: the [Screenshots workflow](https://github.com/ndnci/mailcove/actions/workflows/screenshots.yml)
+builds the Docker image, starts it in demo mode, sends more fictional mail through the API and
+SMTP (`scripts/screenshots/seed.py`) and captures every screen in English, light and dark, with
+Playwright (`scripts/screenshots/capture.sh`). "Publish screenshots" then stores them on the
+[`screenshots` branch](https://github.com/ndnci/mailcove/tree/screenshots), kept as a single
+commit so that the repository's history does not grow with images:
+
+- on a pull request that changes the web UI, its texts, the demo data or the capture scripts,
+  `pr-<number>/` gets the captures and the pull request's description shows the screens that are
+  new or changed: before, after, and the pixels that differ in red. A change below the noise
+  threshold of anti-aliasing is not shown;
+- after a merge to `main`, `current/` gets the new images, the presentation image is composed
+  again (`scripts/screenshots/presentation.py`) and this site is republished. When the pull
+  request's branch was up to date, its captures are reused instead of being taken again.
+
+Nothing is ever committed to `main` by these workflows, and the screenshots check is not
+required for a merge. To preview this site with the images, `sh scripts/screenshots/fetch.sh`
+copies the current ones into `docs/public/screenshots/` (ignored by Git).
+
 ## Tests
 
 | Layer | Where | What |
