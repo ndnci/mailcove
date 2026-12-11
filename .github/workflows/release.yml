@@ -23,17 +23,17 @@ jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter mailcove-web
       - run: pnpm --filter mailcove-web build
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: web-dist
           path: web/dist
@@ -42,10 +42,10 @@ jobs:
     needs: web
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Build static binaries
         run: docker buildx build --target binaries --platform linux/amd64,linux/arm64 --output type=local,dest=out .
       - name: Package
@@ -60,7 +60,7 @@ jobs:
               tar czf "dist/$name.tar.gz" "$name"
             done
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-linux
           path: dist/*
@@ -75,10 +75,10 @@ jobs:
           - { os: windows-latest, target: x86_64-pc-windows-msvc, name: windows-amd64, ext: ".exe" }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: web-dist
           path: web/dist
@@ -94,7 +94,7 @@ jobs:
           cp target/${{ matrix.target }}/release/mailcove${{ matrix.ext }} "$name/"
           cp README.md LICENSE mailcove.example.toml "$name/"
           if [ "${{ matrix.ext }}" = ".exe" ]; then 7z a "dist/$name.zip" "$name" >/dev/null; else tar czf "dist/$name.tar.gz" "$name"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.name }}
           path: dist/*
@@ -103,10 +103,10 @@ jobs:
     needs: [linux, native]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ env.TAG }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: dist-*
           merge-multiple: true
@@ -123,7 +123,7 @@ jobs:
           - \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/mailcove:${version}\` — SMTP + API + web UI
           - \`ghcr.io/${GITHUB_REPOSITORY_OWNER}/mailcove-headless:${version}\` — SMTP + API (CI)
           EOF
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.TAG }}
           body_path: notes.md

@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       # After a merge, the pull request's preview already shows this exact tree when the branch
@@ -61,19 +61,19 @@ jobs:
             echo "Reusing the captures of #$pr."
             echo "done=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
         if: steps.reuse.outputs.done != 'true'
       # The full image, as released; the layers cached by CI's Docker job are reused.
       - name: Build Mailcove
         if: steps.reuse.outputs.done != 'true'
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: full
           load: true
           tags: mailcove-screenshots:latest
           cache-from: type=gha,scope=full
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.reuse.outputs.done != 'true'
         with:
           node-version: 24
@@ -94,12 +94,12 @@ jobs:
       - name: Describe the capture
         run: |
           printf '{"tree": "%s"}\n' "$(git rev-parse 'HEAD^{tree}')" > "$RUNNER_TEMP/screenshots/meta.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: ${{ runner.temp }}/screenshots
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-traces
