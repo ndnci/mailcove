@@ -21,7 +21,7 @@ COPY web web
 RUN pnpm --filter mailcove-web build
 
 # ---------------------------------------------------------------- Rust toolchain
-FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.6.1 AS xx
+FROM --platform=$BUILDPLATFORM tonistiigi/xx:1.10.0 AS xx
 FROM --platform=$BUILDPLATFORM rust:${RUST_VERSION}-alpine AS rust
 COPY --from=xx / /
 RUN apk add --no-cache clang lld musl-dev file
