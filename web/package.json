@@ -16,7 +16,7 @@
     "@tabler/icons-react": "^3.54.0",
     "i18next": "^25.0.0",
     "preact": "^10.27.0",
-    "react-i18next": "^15.5.0",
+    "react-i18next": "^18.0.3",
     "wouter-preact": "^3.7.0"
   },
   "devDependencies": {
