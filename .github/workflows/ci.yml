@@ -16,6 +16,9 @@ jobs:
   # Documentation-only pull requests skip the build, test and image jobs.
   changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       code: ${{ steps.files.outputs.code }}
     steps:
