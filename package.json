@@ -15,6 +15,8 @@
     "typecheck": "pnpm --filter mailcove-web typecheck",
     "test": "pnpm --filter mailcove-web test",
     "docs:dev": "pnpm --filter mailcove-docs dev",
-    "docs:build": "pnpm --filter mailcove-docs build"
+    "docs:build": "pnpm --filter mailcove-docs build",
+    "spellcheck": "sh .github/scripts/spellcheck.sh",
+    "prepare": "git config core.hooksPath .githooks || exit 0"
   }
 }

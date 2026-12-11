@@ -6,8 +6,10 @@ Thanks for your interest! Bug reports, ideas, translations, docs and code are al
 
 Read [AGENTS.md](AGENTS.md) — it applies to humans and AI assistants alike. In short:
 
-- everything in English;
-- small, focused commits using [Conventional Commits](https://www.conventionalcommits.org);
+- everything in English: code, comments and documentation (checked by `pnpm spellcheck`, the
+  **Spelling** job);
+- small, focused commits using [Conventional Commits](https://www.conventionalcommits.org),
+  checked by the `commit-msg` hook that `pnpm install` enables and by the **PR title** check;
 - **no attribution trailers** in commits or PRs (`Co-Authored-By`, "Generated with …");
 - user-facing strings go through i18n;
 - justify every new dependency: Mailcove must stay light.

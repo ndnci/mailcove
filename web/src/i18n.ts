@@ -1,3 +1,4 @@
+// Language names, each written in its own language. cspell:ignore Bahasa Español Français Italiano Nederlands Polski Português Tiếng Türkçe Việt Русский Українська العربية हिन्दी
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import en from './locales/en.json'
