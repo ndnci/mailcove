@@ -25,7 +25,7 @@ figment = { version = "0.10", features = ["toml", "env"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 hex = "0.4"
 hmac = "0.12"
-mail-parser = "0.11"
+mail-parser = "1.0"
 mime_guess = "2"
 openidconnect = { version = "4", default-features = false, features = ["reqwest", "rustls-tls"] }
 rand = "0.8"
