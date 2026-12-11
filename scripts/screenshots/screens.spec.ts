@@ -16,9 +16,64 @@ interface Message {
   id: string
   subject: string
   to: { address: string }[]
+  received_at: string
 }
 
 let messages: Message[] = []
+
+// Two captures of the same commit must be identical, or every pull request would show its screens
+// as changed. What differs between runs is when the run happened (receive times, webhook delivery
+// times, "expires in…") and how fast the runner was (webhook latencies). So the browser's clock is
+// fixed, and the API responses are rewritten before the app sees them: the n-th message (oldest
+// first) is received at FIRST + n minutes, a webhook delivery is made 2 seconds after its last
+// message and takes 1 to 3 ms, an expiry keeps its distance from now, rounded to the hour. Only how
+// the fictional data is displayed changes; the product and its pages do not.
+const FIRST = Date.parse('2026-01-15T09:30:00Z')
+const NOW = Date.parse('2026-01-15T09:45:00Z')
+const rank = new Map<string, number>() // message id → place, oldest first
+
+function rankMessages() {
+  const sorted = [...messages].sort((a, b) => a.received_at.localeCompare(b.received_at) || a.id.localeCompare(b.id))
+  sorted.forEach((m, i) => rank.set(m.id, i))
+}
+
+const at = (ms: number) => new Date(ms).toISOString()
+
+function stabilize(value: unknown, realNow: number): unknown {
+  if (Array.isArray(value)) return value.map((v) => stabilize(v, realNow))
+  if (!value || typeof value !== 'object') return value
+  const o: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(value)) o[k] = stabilize(v, realNow)
+  if (typeof o.id === 'string' && typeof o.received_at === 'string' && rank.has(o.id)) {
+    o.received_at = at(FIRST + rank.get(o.id)! * 60_000)
+  }
+  if (Array.isArray(o.message_ids) && typeof o.created_at === 'string') {
+    const last = rank.get(String(o.message_ids.at(-1)))
+    if (last !== undefined) {
+      o.created_at = at(FIRST + last * 60_000 + 2_000)
+      if (typeof o.duration_ms === 'number') o.duration_ms = 1 + (last % 3)
+    }
+  }
+  if (typeof o.expires_at === 'string') {
+    o.expires_at = at(NOW + Math.round((Date.parse(o.expires_at) - realNow) / 3_600_000) * 3_600_000)
+  }
+  return o
+}
+
+/** Fixed clock and stable API data for one page (see above). The event stream passes untouched. */
+async function freeze(page: Page) {
+  await page.clock.setFixedTime(NOW)
+  await page.route('**/api/v1/**', async (route) => {
+    const request = route.request()
+    if (!['fetch', 'xhr'].includes(request.resourceType()) || new URL(request.url()).pathname === '/api/v1/events') {
+      return route.fallback()
+    }
+    const response = await route.fetch()
+    if (!(response.headers()['content-type'] ?? '').includes('application/json')) return route.fulfill({ response })
+    const realNow = Date.now()
+    await route.fulfill({ response, json: stabilize(await response.json(), realNow) })
+  })
+}
 
 async function api(method: string, path: string, body?: unknown) {
   const res = await fetch(`${BASE}/api/v1${path}`, {
@@ -63,13 +118,14 @@ async function shoot(browser: Browser, name: string, mode: Mode, open: (page: Pa
       [theme, mode],
     )
     const page = await context.newPage()
+    await freeze(page)
     await open(page)
     await expect(page.getByLabel('Live updates connected')).toBeVisible()
     await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b)/)
     await page.evaluate(() => document.fonts.ready)
     await page.mouse.move(1439, 899)
     await page.waitForTimeout(800)
-    await page.screenshot({ path: `${OUT}/${name}-${theme}.png`, animations: 'disabled' })
+    await page.screenshot({ path: `${OUT}/${name}-${theme}.png`, animations: 'disabled', caret: 'hide' })
     await context.close()
   }
 }
@@ -77,6 +133,7 @@ async function shoot(browser: Browser, name: string, mode: Mode, open: (page: Pa
 test('screens', async ({ browser }) => {
   mkdirSync(OUT, { recursive: true })
   messages = (await api('GET', '/projects/default/messages?limit=100')).items
+  rankMessages()
   const order = message('Your order #A-10482 is confirmed', 'alice@example.com')
   const welcome = message('Welcome to Acme, confirm your email', 'alice@example.com')
   const aboard = message('Welcome aboard, confirm your email', 'alice@example.com')

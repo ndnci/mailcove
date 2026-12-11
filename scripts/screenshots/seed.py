@@ -118,7 +118,8 @@ ORDER = message(
 
 def send(envelope_from: str, rcpt: str, raw: str):
     host, port = SMTP.rsplit(":", 1)
-    with smtplib.SMTP(host, int(port), timeout=30) as smtp:
+    # A fixed HELO name: the runner's host name would change the Received header, and the size.
+    with smtplib.SMTP(host, int(port), local_hostname="app.acme.test", timeout=30) as smtp:
         smtp.sendmail(envelope_from, [rcpt], raw.encode())
 
 
