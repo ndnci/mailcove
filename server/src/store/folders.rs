@@ -4,7 +4,7 @@
 //! once a client created it. Folder rows are created lazily, the first time a folder is used.
 
 use serde::Serialize;
-use sqlx::FromRow;
+use sqlx::{AssertSqlSafe, FromRow};
 
 use crate::db::{now_ms, Db};
 use crate::error::{ApiError, ApiResult};
@@ -192,9 +192,10 @@ pub async fn uids(db: &Db, inbox_id: &str, folder: &str) -> ApiResult<Vec<i64>> 
 
 /// Messages of a folder whose UID is in `lo..=hi`, in ascending UID order.
 pub async fn metas(db: &Db, inbox_id: &str, folder: &str, lo: i64, hi: i64) -> ApiResult<Vec<Meta>> {
-    Ok(sqlx::query_as::<_, Meta>(&format!(
+    // Built only from the constant column list: no runtime value reaches the SQL text.
+    Ok(sqlx::query_as::<_, Meta>(AssertSqlSafe(format!(
         "SELECT {META_COLUMNS} FROM messages WHERE inbox_id = ? AND folder = ? AND uid BETWEEN ? AND ? ORDER BY uid"
-    ))
+    )))
     .bind(inbox_id)
     .bind(folder)
     .bind(lo)
