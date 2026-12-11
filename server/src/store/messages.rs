@@ -1,5 +1,5 @@
 use serde::Serialize;
-use sqlx::{FromRow, QueryBuilder, Sqlite};
+use sqlx::{AssertSqlSafe, FromRow, QueryBuilder, Sqlite};
 
 use crate::db::{new_id, now_ms, opt_rfc3339, to_rfc3339, Db};
 use crate::error::{ApiError, ApiResult};
@@ -267,8 +267,13 @@ pub async fn insert(db: &Db, m: Incoming<'_>) -> ApiResult<Summary> {
     get_summary(db, &id).await
 }
 
+/// `SELECT` of one summary by id. Built only from the constant column list, so it is safe SQL.
+fn summary_by_id() -> AssertSqlSafe<String> {
+    AssertSqlSafe(format!("SELECT {SUMMARY_COLUMNS} FROM messages m WHERE m.id = ?"))
+}
+
 pub async fn get_summary(db: &Db, id: &str) -> ApiResult<Summary> {
-    let row = sqlx::query_as::<_, SummaryRow>(&format!("SELECT {SUMMARY_COLUMNS} FROM messages m WHERE m.id = ?"))
+    let row = sqlx::query_as::<_, SummaryRow>(summary_by_id())
         .bind(id)
         .fetch_optional(db)
         .await?
@@ -277,11 +282,7 @@ pub async fn get_summary(db: &Db, id: &str) -> ApiResult<Summary> {
 }
 
 pub async fn get_row(db: &Db, id: &str) -> ApiResult<SummaryRow> {
-    sqlx::query_as::<_, SummaryRow>(&format!("SELECT {SUMMARY_COLUMNS} FROM messages m WHERE m.id = ?"))
-        .bind(id)
-        .fetch_optional(db)
-        .await?
-        .ok_or_else(|| ApiError::not_found("message"))
+    sqlx::query_as::<_, SummaryRow>(summary_by_id()).bind(id).fetch_optional(db).await?.ok_or_else(|| ApiError::not_found("message"))
 }
 
 pub async fn raw(db: &Db, id: &str) -> ApiResult<Vec<u8>> {
@@ -351,7 +352,7 @@ pub struct Page {
     pub next_cursor: Option<String>,
 }
 
-fn push_filters<'a>(qb: &mut QueryBuilder<'a, Sqlite>, q: &'a ListQuery) {
+fn push_filters(qb: &mut QueryBuilder<Sqlite>, q: &ListQuery) {
     qb.push(" WHERE m.project_id = ").push_bind(&q.project_id);
     if let Some(inbox) = &q.inbox_id {
         qb.push(" AND m.inbox_id = ").push_bind(inbox);

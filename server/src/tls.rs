@@ -25,7 +25,7 @@ pub fn server_config(cfg: &SmtpConfig) -> anyhow::Result<Arc<ServerConfig>> {
             (vec![generated.cert.der().clone()], key)
         }
     };
-    let config = ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+    let config = ServerConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))
         .with_safe_default_protocol_versions()?
         .with_no_client_auth()
         .with_single_cert(certs, key)?;

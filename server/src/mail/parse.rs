@@ -1,10 +1,11 @@
 //! MIME parsing on top of `mail-parser`: index fields stored with each message and the
 //! detailed view returned by the API and webhooks.
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 use std::sync::OnceLock;
 
-use mail_parser::{Address, Message, MessageParser, MimeHeaders};
+use mail_parser::{AddressList, Message, MessageParser, MessagePart, PartKind, PartRole};
 use regex_lite::Regex;
 use serde::{Deserialize, Serialize};
 
@@ -66,8 +67,8 @@ pub struct Parsed {
 /// The real `text/plain` body. `mail-parser` synthesizes text from HTML-only messages without
 /// separators between elements, so those fall back to our own HTML-to-text conversion.
 fn plain_text(msg: &Message<'_>) -> Option<String> {
-    msg.text_bodies().find_map(|p| match &p.body {
-        mail_parser::PartType::Text(t) => Some(t.to_string()),
+    msg.text_body().find_map(|p| match p.kind() {
+        PartKind::Text => p.text().map(Cow::into_owned),
         _ => None,
     })
 }
@@ -76,9 +77,9 @@ pub fn parse(raw: &[u8]) -> Option<Message<'_>> {
     MessageParser::default().parse(raw)
 }
 
-fn addresses(addr: Option<&Address>) -> Vec<EmailAddress> {
+fn addresses(addr: Option<AddressList<'_>>) -> Vec<EmailAddress> {
     addr.map(|a| {
-        a.iter()
+        a.mailboxes()
             .map(|x| EmailAddress {
                 name: x.name().unwrap_or_default().trim().to_string(),
                 address: x.address().unwrap_or_default().trim().to_string(),
@@ -89,6 +90,31 @@ fn addresses(addr: Option<&Address>) -> Vec<EmailAddress> {
     .unwrap_or_default()
 }
 
+/// Top-level header fields as `(name, raw value)`: known names in their canonical spelling,
+/// fields whose value is not UTF-8 skipped.
+fn raw_headers<'m>(msg: &'m Message<'_>) -> impl Iterator<Item = (String, &'m str)> {
+    msg.headers().iter().filter_map(|h| Some((h.name().as_str().to_string(), std::str::from_utf8(h.raw_value()).ok()?)))
+}
+
+/// Attachments of the top-level message in document order: the RFC 8621 attachments plus the
+/// images, audio and video displayed in the body, which `mail-parser` leaves out of its
+/// attachment list when both bodies show them (an inline photo between two text parts).
+fn attachment_parts<'m>(msg: &'m Message<'_>) -> impl Iterator<Item = MessagePart<'m>> {
+    msg.root().parts().filter(|p| p.is_attachment() || p.role() == PartRole::MediaBody)
+}
+
+/// Content of a part: text converted to UTF-8, anything else transfer-decoded.
+pub fn contents<'m>(part: &MessagePart<'m>) -> Cow<'m, [u8]> {
+    match part.kind() {
+        PartKind::Multipart => Cow::Borrowed(&[]),
+        _ => match part.text() {
+            Some(Cow::Borrowed(text)) => Cow::Borrowed(text.as_bytes()),
+            Some(Cow::Owned(text)) => Cow::Owned(text.into_bytes()),
+            None => part.decoded(),
+        },
+    }
+}
+
 pub fn index(raw: &[u8]) -> Indexed {
     let Some(msg) = parse(raw) else {
         let text = String::from_utf8_lossy(raw).to_string();
@@ -96,21 +122,21 @@ pub fn index(raw: &[u8]) -> Indexed {
     };
     let text = plain_text(&msg);
     let html = msg.body_html(0).map(|h| h.to_string());
-    let has_html = msg.html_body_count() > 0 && html.is_some();
+    let has_html = msg.html_body().len() > 0 && html.is_some();
     let body = match (&text, &html) {
         (Some(t), _) if !t.trim().is_empty() => t.clone(),
         (_, Some(h)) => html_to_text(h),
         _ => String::new(),
     };
     let mut headers = String::new();
-    for (name, value) in msg.headers_raw() {
-        headers.push_str(name);
+    for (name, value) in raw_headers(&msg) {
+        headers.push_str(&name);
         headers.push_str(": ");
         headers.push_str(value.trim());
         headers.push('\n');
     }
     let header_value = |name: &str| {
-        msg.headers_raw().find(|(n, _)| n.eq_ignore_ascii_case(name)).map(|(_, v)| v.trim().to_string()).filter(|v| !v.is_empty())
+        raw_headers(&msg).find(|(n, _)| n.eq_ignore_ascii_case(name)).map(|(_, v)| v.trim().to_string()).filter(|v| !v.is_empty())
     };
     let tags = header_value("X-Tags")
         .or_else(|| header_value("X-Mailcove-Tags"))
@@ -125,7 +151,7 @@ pub fn index(raw: &[u8]) -> Indexed {
         bcc: addresses(msg.bcc()),
         sent_at: msg.date().map(|d| d.to_timestamp() * 1000),
         snippet: snippet(&body),
-        attachment_count: msg.attachments().filter(|p| !is_inline_part(p)).count() as i64,
+        attachment_count: attachment_parts(&msg).filter(|p| !is_inline_part(p)).count() as i64,
         has_html,
         search_body: body,
         search_headers: headers,
@@ -134,7 +160,7 @@ pub fn index(raw: &[u8]) -> Indexed {
     }
 }
 
-fn is_inline_part(part: &mail_parser::MessagePart) -> bool {
+fn is_inline_part(part: &MessagePart<'_>) -> bool {
     let inline_disposition = part.content_disposition().map(|d| d.ctype().eq_ignore_ascii_case("inline")).unwrap_or(false);
     part.content_id().is_some() && (inline_disposition || part.attachment_name().is_none())
 }
@@ -152,19 +178,18 @@ pub fn details(raw: &[u8]) -> Parsed {
             attachments: vec![],
         };
     };
-    let headers = msg.headers_raw().map(|(name, value)| Header { name: name.to_string(), value: unfold(value) }).collect();
+    let headers = raw_headers(&msg).map(|(name, value)| Header { name, value: unfold(value) }).collect();
     let text = plain_text(&msg);
-    let html = if msg.html_body_count() > 0 { msg.body_html(0).map(|h| h.to_string()) } else { None };
-    let attachments = msg
-        .attachments()
+    let html = if msg.html_body().len() > 0 { msg.body_html(0).map(|h| h.to_string()) } else { None };
+    let attachments = attachment_parts(&msg)
         .enumerate()
         .map(|(i, part)| Attachment {
             index: i as u32,
             filename: part.attachment_name().map(str::to_string).unwrap_or_else(|| format!("attachment-{}", i + 1)),
-            content_type: content_type(part),
-            size: part.contents().len(),
+            content_type: content_type(&part),
+            size: contents(&part).len(),
             content_id: part.content_id().map(|c| c.trim_matches(['<', '>']).to_string()),
-            inline: is_inline_part(part),
+            inline: is_inline_part(&part),
         })
         .collect();
     let plain_for_codes = match (&text, &html) {
@@ -183,7 +208,7 @@ pub fn details(raw: &[u8]) -> Parsed {
     }
 }
 
-pub fn content_type(part: &mail_parser::MessagePart) -> String {
+pub fn content_type(part: &MessagePart<'_>) -> String {
     part.content_type()
         .map(|ct| match ct.subtype() {
             Some(sub) => format!("{}/{}", ct.ctype(), sub),
@@ -196,18 +221,16 @@ pub fn content_type(part: &mail_parser::MessagePart) -> String {
 /// Returns `(filename, content type, bytes)` of attachment `index`.
 pub fn attachment(raw: &[u8], index: u32) -> Option<(String, String, Vec<u8>)> {
     let msg = parse(raw)?;
-    let part = msg.attachments().nth(index as usize)?;
+    let part = attachment_parts(&msg).nth(index as usize)?;
     let name = part.attachment_name().map(str::to_string).unwrap_or_else(|| format!("attachment-{}", index + 1));
-    Some((name, content_type(part), part.contents().to_vec()))
+    Some((name, content_type(&part), contents(&part).into_owned()))
 }
 
 /// Returns the part referenced by `cid:<content_id>`.
 pub fn part_by_cid(raw: &[u8], cid: &str) -> Option<(String, Vec<u8>)> {
     let msg = parse(raw)?;
-    msg.parts
-        .iter()
-        .find(|p| p.content_id().map(|c| c.trim_matches(['<', '>']) == cid).unwrap_or(false))
-        .map(|p| (content_type(p), p.contents().to_vec()))
+    let part = msg.root().parts().find(|p| p.content_id().map(|c| c.trim_matches(['<', '>']) == cid).unwrap_or(false))?;
+    Some((content_type(&part), contents(&part).into_owned()))
 }
 
 fn unfold(value: &str) -> String {
@@ -353,6 +376,16 @@ mod tests {
         let idx = index(raw);
         assert!(idx.snippet.contains("Bob invited"), "{}", idx.snippet);
         assert!(details(raw).text.is_none());
+    }
+
+    #[test]
+    fn lists_media_shown_in_the_body_as_attachments() {
+        let raw = b"From: a@example.test\r\nSubject: Photo\r\nMIME-Version: 1.0\r\nContent-Type: multipart/mixed; boundary=\"b\"\r\n\r\n--b\r\nContent-Type: text/plain\r\n\r\nLook\r\n--b\r\nContent-Type: image/jpeg; name=\"p.jpg\"\r\nContent-Disposition: inline; filename=\"p.jpg\"\r\nContent-Transfer-Encoding: base64\r\n\r\nQUJD\r\n--b\r\nContent-Type: text/plain\r\n\r\nNice?\r\n--b--\r\n";
+        let d = details(raw);
+        assert_eq!(d.attachments.len(), 1);
+        assert_eq!((d.attachments[0].filename.as_str(), d.attachments[0].size), ("p.jpg", 3));
+        assert_eq!(attachment(raw, 0).map(|a| a.2), Some(b"ABC".to_vec()));
+        assert_eq!(index(raw).attachment_count, 1);
     }
 
     #[test]

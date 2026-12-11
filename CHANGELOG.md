@@ -12,6 +12,13 @@ All notable changes to this project are documented here. The format follows
   English by GitHub Actions, from Mailcove's demo mode with fictional data, and stored on the
   `screenshots` branch instead of the repository's history. A pull request that changes the web
   UI shows the screens it changes (before, after, pixel difference) in its description.
+- **Post-quantum TLS.** SMTP and IMAP TLS (STARTTLS and implicit TLS) use the aws-lc-rs
+  cryptography provider and prefer the hybrid post-quantum key exchange `X25519MLKEM768` with
+  clients that support it.
+- **Sturdier MIME parsing** with mail-parser 1.0: a boundary in the middle of a line no longer
+  cuts a part short, damaged base64 is decoded as far as possible, and a header name with a
+  space or a control character inside is no longer read as a known field.
+- Building from source requires Rust 1.98 or later.
 
 ## [1.2.0] - 2026-12-09
 
