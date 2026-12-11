@@ -28,6 +28,12 @@ docker network create "$name" >/dev/null
 docker run -d --name "$name-receiver" --network "$name" \
   --network-alias ci.example.com --network-alias hooks.slack.example.com \
   -v "$here/receiver.py:/receiver.py:ro" python:3.13-alpine python /receiver.py >/dev/null
+# Ready before the first webhook fires, so that every delivery succeeds on its first attempt.
+ready='import urllib.request; urllib.request.urlopen(urllib.request.Request("http://localhost/", b"{}"), timeout=2)'
+for _ in $(seq 1 30); do
+  docker exec "$name-receiver" python -c "$ready" 2>/dev/null && break
+  sleep 1
+done
 docker run -d --name "$name" --network "$name" -p 127.0.0.1:8025:8025 -p 127.0.0.1:1025:1025 \
   "$image" serve --demo --database :memory: >/dev/null
 
