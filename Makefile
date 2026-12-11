@@ -3,7 +3,7 @@
 RUST_IMAGE ?= mailcove-rust-dev
 UID_GID := $(shell id -u):$(shell id -g)
 CARGO := $(shell command -v cargo 2>/dev/null)
-DOCKER_CARGO = docker run --rm --user $(UID_GID) -v $(CURDIR):/w -w /w \
+DOCKER_CARGO = docker run --rm --user $(UID_GID) -v "$(CURDIR):/w" -w /w \
 	-e CARGO_HOME=/w/.cache/cargo -e CARGO_TARGET_DIR=/w/target $(RUST_IMAGE) cargo
 RUN_CARGO = $(if $(CARGO),cargo,$(DOCKER_CARGO))
 RUST_DEPS = $(if $(CARGO),,rust-image)

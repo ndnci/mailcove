@@ -13,8 +13,33 @@ permissions:
   contents: read
 
 jobs:
+  # Documentation-only pull requests skip the build, test and image jobs.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -z "$PR" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[].filename' > files.txt
+          if grep -Ev '^(docs/|scripts/screenshots/|\.github/workflows/(docs|screenshots[^/]*)\.yml$)|\.md$' files.txt; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only documentation and screenshot files changed."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   web:
     name: Web UI
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,6 +92,8 @@ jobs:
 
   docker:
     name: Docker (${{ matrix.target }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -89,3 +116,17 @@ jobs:
           docker exec mc /mailcove send --to ci@example.com --subject "Smoke test"
           curl -fsS "http://localhost:8025/api/v1/projects/default/messages/wait?to=ci@example.com&timeout=10s" | grep -q "Smoke test"
           docker image ls mailcove-ci:${{ matrix.target }} --format '{{.Size}}'
+
+  # The required check of the main ruleset: one stable name, whatever jobs run above.
+  ok:
+    name: CI ok
+    needs: [changes, web, server, docs, docker]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every needed job succeeded or was skipped
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}" = true ]; then
+            echo "A required job failed or was cancelled."
+            exit 1
+          fi

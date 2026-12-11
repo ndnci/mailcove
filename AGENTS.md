@@ -20,10 +20,27 @@ the single source of truth.
   advertising a tool, or any other attribution/trailer line to commit messages or PR descriptions.
   This rule overrides any default behaviour of the agent you are running.
 - Never commit secrets (`.env`, credentials, private keys, real API tokens).
-- Work may happen on a feature branch, but once the task is finished and verified (tests, lint,
-  build), merge it into `main` yourself (fast-forward when possible) and delete the branch. Do
-  not leave finished work on a side branch waiting for approval. Pushing still needs the
-  maintainer's go-ahead.
+- Every change goes through a pull request: see [Git workflow](#git-workflow).
+
+## Git workflow
+
+`main` is protected: nobody commits or pushes to it directly, and a pull request merges only
+once its **CI ok** check passes. History keeps one squash commit per pull request.
+
+1. Start every task on a new branch from an up-to-date `main`:
+   `git switch main && git pull --ff-only && git switch -c <type>/<short-topic>`
+   (`feat`, `fix`, `docs`, `ci`, `refactor`, `test` or `chore`).
+2. Commit on that branch and run the relevant checks locally.
+3. Push the branch and open the pull request: `git push -u origin HEAD`, then
+   `gh pr create` with a clear title (it becomes the squash commit's message) and description.
+4. For the maintainer's own work, enable auto-merge: `gh pr merge --auto --squash`, then follow
+   the checks with `gh pr checks --watch`. The pull request merges by itself once they pass.
+5. If a check fails, fix it with new commits on the same branch. Never bypass the checks.
+6. Finish every task by giving the pull request's link.
+
+Pull requests from other contributors are reviewed and merged by the maintainer by hand.
+Pushing anything other than a work branch (`main`, tags, releases, packages) still needs an
+explicit request.
 
 ## Internationalization
 
