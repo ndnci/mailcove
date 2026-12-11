@@ -1712,7 +1712,7 @@ dependencies = [
  "figment",
  "futures-util",
  "hex",
- "hmac 0.12.1",
+ "hmac 0.13.0",
  "mail-parser",
  "mime_guess",
  "openidconnect",
