@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Screenshots live on their own branch.** The README and documentation images are taken in
+  English by GitHub Actions, from Mailcove's demo mode with fictional data, and stored on the
+  `screenshots` branch instead of the repository's history. A pull request that changes the web
+  UI shows the screens it changes (before, after, pixel difference) in its description.
+
 ## [1.2.0] - 2026-12-09
 
 ### Added

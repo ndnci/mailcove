@@ -1,0 +1,10 @@
+{
+  "name": "mailcove-screenshots",
+  "private": true,
+  "description": "Screenshots of the README and the documentation, taken by the Screenshots workflow.",
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

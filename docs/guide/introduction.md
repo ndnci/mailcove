@@ -4,7 +4,11 @@ Mailcove is an SMTP server that **never delivers mail**. Point your application 
 message it sends is captured, stored and shown in a web interface, so you can check content,
 layout, headers and attachments without spamming real people.
 
-![Mailcove in the light and the dark theme](/screenshots/presentation.png)
+<script setup>
+import { withBase } from 'vitepress'
+</script>
+
+<img :src="withBase('/screenshots/presentation.png')" alt="Mailcove in the light and the dark theme">
 
 It is designed for three situations:
 
@@ -37,6 +41,7 @@ simplicity and adds what teams and pipelines need:
 
 ## Screenshots
 
+Real screens of Mailcove in demo mode with fictional data, taken in English by GitHub Actions.
 Every screen exists in a light and a dark theme; this page follows the theme you chose for the
 documentation. Click a screenshot to open it full size.
 
