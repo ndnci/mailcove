@@ -143,10 +143,24 @@ only lets someone add mail to one inbox.
 
 | Workflow | Trigger | Jobs |
 | --- | --- | --- |
-| `ci.yml` | PRs, main | web lint/typecheck/test/build; Rust fmt, clippy (full and headless), tests; docs build; Docker build + smoke test (SMTP → wait API) for both images |
-| `images.yml` | main, tags | multi-arch build and push to GHCR |
+| `ci.yml` | PRs, main (code changes) | web lint/typecheck/test/build; Rust fmt, clippy (full and headless), tests; docs build; Docker build + smoke test (SMTP → wait API) for both images; spelling |
+| `images.yml` | main (code changes), tags | multi-arch build and push to GHCR |
 | `release.yml` | tags `v*` | Linux static binaries (via the Dockerfile), macOS and Windows binaries, checksums, GitHub release with the changelog section |
 | `docs.yml` | main (docs changes) | VitePress build and GitHub Pages deployment |
+
+A change that is not code starts no build. Not code: Markdown files, `docs/`, the screenshot
+scripts and their workflows, `.github/FUNDING.yml` and the spelling dictionaries (`cspell.json`,
+`.cspell/`).
+
+- On a pull request, the `changes` job of `ci.yml` reads the list of changed files. Without code
+  in it, the web, server and Docker jobs are skipped, and the documentation is built only when
+  `docs/` changed. Spelling and the pull request title are always checked, and the required
+  check `CI ok` passes on skipped jobs, so the pull request still merges.
+- On `main`, `ci.yml` and `images.yml` ignore these paths: the `edge` image stays on the last
+  commit that changed the code. A version tag always publishes its images, whatever it changed.
+
+The list has three copies, to change together: `paths-ignore` in `ci.yml` and in `images.yml`,
+and the `not_code` expression of the `changes` job.
 
 ## Security
 
