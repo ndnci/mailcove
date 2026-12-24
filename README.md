@@ -151,6 +151,11 @@ make rust-test
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
+## Sponsor
+
+[GitHub Sponsors](https://github.com/sponsors/ndnci): give once or every month to NDNCI, the
+organization that makes Mailcove.
+
 ## License
 
 [MIT](LICENSE)
