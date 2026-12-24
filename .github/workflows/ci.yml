@@ -1,9 +1,24 @@
 name: CI
 
+# What is not code: text, the documentation site, the screenshot scripts and their workflows, the
+# funding file and the spelling dictionaries. Such a change starts no build, no test suite and no
+# image. This list has three copies, to keep in step: `paths-ignore` here, the same list in
+# images.yml, and the `not_code` expression of the `changes` job below.
 on:
   pull_request:
   push:
     branches: [main]
+    # Nothing is lost on main: the pull request read the text (Spelling), docs.yml builds the
+    # site and screenshots.yml takes the screens.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "scripts/screenshots/**"
+      - ".github/workflows/docs.yml"
+      - ".github/workflows/screenshots*.yml"
+      - ".github/FUNDING.yml"
+      - "cspell.json"
+      - ".cspell/**"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -13,7 +28,10 @@ permissions:
   contents: read
 
 jobs:
-  # Documentation-only pull requests skip the build, test and image jobs.
+  # Looks at the files of the pull request: what is not code (the list at the top of this file)
+  # skips the build, test and image jobs, and only a change under docs/ builds the site. A
+  # workflow-level `paths` filter would leave the required check `CI ok` pending, so the jobs are
+  # skipped one by one instead. A push to main has no pull request: every job runs.
   changes:
     runs-on: ubuntu-latest
     permissions:
@@ -21,6 +39,7 @@ jobs:
       pull-requests: read
     outputs:
       code: ${{ steps.files.outputs.code }}
+      docs: ${{ steps.files.outputs.docs }}
     steps:
       - id: files
         env:
@@ -29,15 +48,27 @@ jobs:
         run: |
           if [ -z "$PR" ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"
+            echo "docs=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[].filename' > files.txt
-          if grep -Ev '^(docs/|scripts/screenshots/|\.github/workflows/(docs|screenshots[^/]*)\.yml$)|\.md$' files.txt; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
+          # A renamed file counts under both of its names.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+          not_code='^(docs/|scripts/screenshots/|\.cspell/|\.github/workflows/(docs|screenshots[^/]*)\.yml$|\.github/FUNDING\.yml$|cspell\.json$)|\.md$'
+          code=false
+          docs=false
+          # GitHub lists at most 3000 files of a pull request: beyond that, everything runs.
+          if [ "$(wc -l < files.txt)" -ge 3000 ] || grep -Ev "$not_code" files.txt; then
+            code=true
+            docs=true
+          elif grep -q '^docs/' files.txt; then
+            echo "Only documentation changed: the site is built, the code is not."
+            docs=true
           else
-            echo "Only documentation and screenshot files changed."
-            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "Only text changed: nothing is built."
           fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "docs=$docs" >> "$GITHUB_OUTPUT"
 
   web:
     name: Web UI
@@ -63,7 +94,8 @@ jobs:
 
   server:
     name: Server
-    needs: web
+    needs: [changes, web]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -82,6 +114,8 @@ jobs:
 
   docs:
     name: Documentation
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -120,7 +154,8 @@ jobs:
           curl -fsS "http://localhost:8025/api/v1/projects/default/messages/wait?to=ci@example.com&timeout=10s" | grep -q "Smoke test"
           docker image ls mailcove-ci:${{ matrix.target }} --format '{{.Size}}'
 
-  # Code, comments and documentation are written in English (cspell.json).
+  # Code, comments and documentation are written in English (cspell.json). It reads every file,
+  # so it runs for every pull request, text only or not.
   spelling:
     name: Spelling
     runs-on: ubuntu-latest
