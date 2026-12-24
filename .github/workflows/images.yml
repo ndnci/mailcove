@@ -4,10 +4,23 @@ name: Publish images
 #   ghcr.io/<owner>/mailcove           SMTP + API + web UI (recommended)
 #   ghcr.io/<owner>/mailcove-headless  SMTP + API only (CI service containers)
 # Tags: `edge` for main, `x.y.z`, `x.y`, `x` and `latest` for version tags (v1.2.3), `sha-<short>`.
+#
+# What is not code builds no image: `edge` stays on the last commit that changed the code. The
+# list is the one at the top of ci.yml, to keep in step with it. GitHub does not apply path
+# filters to pushes of tags, so a version tag always publishes its images.
 on:
   push:
     branches: [main]
     tags: ["v*.*.*"]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "scripts/screenshots/**"
+      - ".github/workflows/docs.yml"
+      - ".github/workflows/screenshots*.yml"
+      - ".github/FUNDING.yml"
+      - "cspell.json"
+      - ".cspell/**"
   workflow_dispatch:
 
 permissions:
