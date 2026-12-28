@@ -1769,7 +1769,7 @@ dependencies = [
  "mail-parser",
  "mime_guess",
  "openidconnect",
- "rand 0.8.8",
+ "rand 0.10.4",
  "rcgen",
  "regex-lite",
  "reqwest",
