@@ -13,10 +13,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tabler/icons-react": "^3.59.0",
-    "i18next": "^27.2.13",
+    "@tabler/icons-react": "^3.61.0",
+    "i18next": "^27.2.16",
     "preact": "^11.3.0",
-    "react-i18next": "^18.0.3",
+    "react-i18next": "^18.0.4",
     "wouter-preact": "^3.7.0"
   },
   "devDependencies": {
@@ -27,8 +27,8 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "tailwindcss": "^4.1.0",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.76.0",
-    "vite": "^8.4.4",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }
